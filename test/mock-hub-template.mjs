@@ -11,16 +11,88 @@
  * `.dark` & `hover:bg-background` tabs, `[role="menu"]` popovers, `.monaco-workbench` IDE fallback elements, and
  * sibling plugin overlays (`#ag-usage-monitor-capsule`, `#ag-context-meter`, `#gemini-neko-pet-root`)).
  */
+
+export function buildMockObsidianPrismCss() {
+  return `/* Mock RMvdesi/obsidian-prism v1.0.8 style.css conflicting coexistence rules */
+html[data-ag-cs-style] {
+  --ag-cs-r-lg: 20px;
+  --ag-cs-r-md: 12px;
+  --ag-cs-border-2: rgba(255, 255, 255, 0.16);
+  --ag-prism-b38: rgba(168, 85, 247, 0.38);
+  --_fs: rgba(255, 255, 255, 0.14);
+  --_sp: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --_cx: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --_sh: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  --_cg: rgba(20, 20, 28, 0.94);
+  --_cv: #121218;
+  --ag-cs-sidebar: #14141b;
+  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+html[data-ag-cs-style][data-ag-cs-palette="obsidian"] {
+  --background: #0b0b0e;
+  --body-background: #0b0b0e;
+  --sidebar: #131318;
+  --_cv: #121218;
+  --ag-cs-sidebar: #131318;
+  --border: rgba(255, 255, 255, 0.16);
+}
+html[data-ag-cs-style][data-ag-cs-palette="warm"] {
+  --background: #14110f;
+  --body-background: #14110f;
+  --sidebar: #191512;
+  --_cv: #181411;
+  --ag-cs-sidebar: #191512;
+  --border: rgba(255, 232, 214, 0.16);
+}
+/* L119-120 */
+html[data-ag-cs-style]:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"])>body:not([data-has-browser-hole="true"]){background:var(--body-background,var(--background))!important;color:var(--foreground)!important;font-family:var(--font-sans)!important}
+html[data-ag-cs-style]>body[data-has-browser-hole="true"],html[data-ag-cs-style]:is([data-ag-cs-palette="obsidian"],[data-ag-cs-palette="warm"])>body[data-has-browser-hole="true"]{--body-background:0 0!important;background-color:transparent!important;background-image:none!important;color:var(--foreground)!important}
+/* L180a, L180b, L183 */
+html[data-ag-cs-style]:not([data-ag-cs-palette="host"]) :is(.agy-sheet,.agy-shell,[data-ag-cs-home-sheet="1"],[data-testid="sidecar-iframe-slot"],iframe[data-testid="sidecar-iframe"]):not([data-has-browser-hole="true"]){background:var(--_cv)!important}
+html[data-ag-cs-style]:not([data-ag-cs-palette="host"]) .agy-shell :is(div,aside).bg-sidebar{background-color:var(--sidebar)!important}
+html[data-ag-cs-style] [data-testid="sidecar-iframe-slot"],html[data-ag-cs-style] iframe[data-testid="sidecar-iframe"]{background:var(--_cv,var(--background,#0B0B0E))}
+/* L196, L197-198, L201 */
+html[data-ag-cs-style]:not([data-ag-cs-home="off"]) .agy-home{position:relative!important;isolation:isolate!important;background:0 0!important}
+html[data-ag-cs-style][data-ag-cs-palette=obsidian][data-ag-cs-home=classic]:not([data-ag-prism-wallpaper=on])>body:not([data-has-browser-hole=true]):not([data-has-drawer-browser-hole=true]) .agy-home:not([data-has-browser-hole=true]){background-color:var(--_cv)!important}
+html[data-ag-cs-style]:not([data-ag-cs-home="off"]) .agy-home::before,html[data-ag-cs-style]:not([data-ag-cs-home="off"]) .agy-home::after{background:none!important}
+/* L207 */
+html[data-ag-cs-style]:not([data-ag-cs-palette="host"]) [data-ag-cs-conv-seat="1"]:not([data-has-browser-hole="true"]){background:var(--background,#0B0B0E)!important}
+/* L339 */
+html[data-ag-cs-style] [contenteditable="true"][data-ag-cs-smooth-caret="1"]{caret-color:#0000!important}
+/* L435-443, L484 */
+html[data-ag-cs-style][data-ag-cs-composer="on"] [data-testid="agent-input-box"]{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important}
+html[data-ag-cs-style][data-ag-cs-composer="on"] #antigravity\\.agentSidePanelInputBox{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;overflow:visible!important}
+html[data-ag-cs-style][data-ag-cs-composer="on"] .surface-composer-card{position:relative!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px 8px 7px!important;border-radius:var(--ag-cs-r-lg)!important;background-color:var(--_cg)!important;background-image:var(--_sh)!important;backdrop-filter:none !important;border:1px solid var(--border,var(--ag-cs-border-2))!important;box-shadow:var(--_sp),var(--_cx)!important;overflow:visible!important;transition:border-color .18s ease,box-shadow .18s ease!important}
+html[data-ag-cs-style][data-ag-cs-composer="on"] .surface-composer-card:focus-within{border-color:var(--ag-prism-b38) !important;box-shadow:inset 0 1px 0 var(--_fs),var(--_cx)!important}
+html[data-ag-cs-style][data-ag-cs-composer="on"] .surface-composer-card>div.relative.w-full{position:relative!important;background:0 0!important;backdrop-filter:none!important;border:0!important;border-radius:var(--ag-cs-r-md)!important;padding:2px 0!important;box-sizing:border-box!important;box-shadow:none!important}
+html[data-ag-cs-style][data-ag-cs-composer="on"] .surface-composer-card{z-index:auto!important}
+/* L455 */
+html[data-ag-cs-style][data-ag-cs-composer="on"] :is([data-ag-cs-prism-box="1"]:not([data-ag-cs-prism-mirror="1"]):not([data-ag-cs-prism-reflect="bottom"]):not([data-ag-cs-prism-reflect="top"]),[data-ag-cs-prism-box="1"]:not([data-ag-cs-prism-mirror="1"]):not([data-ag-cs-prism-reflect="bottom"]):not([data-ag-cs-prism-reflect="top"]) .surface-composer-card):not([data-ag-cs-prism-cv="1"])::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:7;background:linear-gradient(135deg,rgba(168,85,247,0.75),rgba(56,189,248,0.75));opacity:0.85}
+/* L568 */
+html[data-ag-cs-style][data-ag-cs-sidebar="on"] [data-testid="sidebar-split"]>div:first-child{contain:style;background:var(--sidebar,var(--ag-cs-sidebar))!important;border-radius:var(--ag-cs-r-md)}
+/* L685-691 */
+@keyframes ag-c-sw{0%{opacity:.25}100%{opacity:.72}}
+@keyframes ag-f-ob{0%{opacity:.25}100%{opacity:.65}}
+html[data-ag-cs-style]:is([data-ag-cs-motion="ultra"],:not([data-ag-cs-motion])) [data-ag-cs-caustic="1"]{position:relative}
+html[data-ag-cs-style]:is([data-ag-cs-motion="ultra"],:not([data-ag-cs-motion])) [data-ag-cs-caustic="1"]::after{content:"";position:absolute;inset:0 auto 0 0;width:38%;border-radius:inherit;pointer-events:none;z-index:6;opacity:.45;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);animation:ag-c-sw .88s cubic-bezier(.22,1,.36,1) forwards}
+html[data-ag-cs-style]:is([data-ag-cs-motion="ultra"],:not([data-ag-cs-motion])) [data-ag-cs-fiber-camp]{position:relative}
+html[data-ag-cs-style]:is([data-ag-cs-motion="ultra"],:not([data-ag-cs-motion])) [data-ag-cs-fiber-camp]::after{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:inherit;pointer-events:none;z-index:8;contain:paint;opacity:.45;transform:translateZ(0);background:linear-gradient(90deg,rgba(168,85,247,0.45),rgba(56,189,248,0.45));animation:ag-f-ob .45s cubic-bezier(.24,.82,.32,1) forwards}
+`;
+}
+
 export function buildMockAntigravityHubHtml({
   initialTheme = 'dark',
   title = 'Antigravity 2.35.1 — agy-wallpaper-prism',
   browserHoleActive = false,
+  obsidianPrism = null,
 } = {}) {
   const holeAncAttr = browserHoleActive ? ' data-has-browser-hole="true"' : '';
   const bodyHoleAttr = browserHoleActive
     ? ' data-has-browser-hole="true" data-has-three-layer-browser-hole="true"'
     : '';
   const leafHoleVal = browserHoleActive ? 'true' : 'false';
+  const obsidianPrismJson = JSON.stringify(buildMockObsidianPrismCss());
+  const obsidianInitJson = JSON.stringify(obsidianPrism || null);
 
   return `<!doctype html>
 <html lang="zh-CN" class="${initialTheme}"${holeAncAttr}>
@@ -1409,6 +1481,223 @@ export function buildMockAntigravityHubHtml({
         }
         return on;
       };
+
+      // Issue #14: RMvdesi/obsidian-prism v1.0.8 coexistence DOM & stylesheet fixture controller
+      var obsidianPrismCss = ${obsidianPrismJson};
+      var obsidianInitOpts = ${obsidianInitJson};
+
+      window.__reorderMockObsidianPrismStyle = function reorderMockObsidianPrismStyle(order) {
+        var st = document.getElementById('ag-prism-obsidian-style');
+        if (!st || !document.head) return null;
+        if (order === 'before') {
+          var anchor = document.getElementById('antigravity-native-tokens');
+          if (anchor && anchor.parentNode === document.head) {
+            document.head.insertBefore(st, anchor.nextSibling);
+          } else {
+            document.head.insertBefore(st, document.head.firstChild);
+          }
+        } else {
+          document.head.appendChild(st);
+        }
+        var kids = Array.prototype.slice.call(document.head.children);
+        return {
+          order: order === 'before' ? 'before' : 'after',
+          index: kids.indexOf(st),
+          total: kids.length,
+        };
+      };
+
+      window.__setMockObsidianPrism = function setMockObsidianPrism(opts) {
+        var html = document.documentElement;
+        var rootAttrs = [
+          'data-ag-cs-style',
+          'data-ag-cs-theme',
+          'data-ag-cs-palette',
+          'data-ag-cs-composer',
+          'data-ag-cs-home',
+          'data-ag-cs-sidebar',
+          'data-ag-prism',
+        ];
+        if (!opts || opts.enabled === false) {
+          rootAttrs.forEach(function (a) {
+            html.removeAttribute(a);
+          });
+          var oldStyle = document.getElementById('ag-prism-obsidian-style');
+          if (oldStyle) oldStyle.remove();
+          var sbWrap = document.getElementById('ag-cs-sidebar-first-div');
+          if (sbWrap && sbWrap.parentNode) {
+            var asideEl = sbWrap.querySelector(':scope > aside.agy-sidebar');
+            if (asideEl) sbWrap.parentNode.insertBefore(asideEl, sbWrap);
+            sbWrap.remove();
+          }
+          var cardOff = document.querySelector('.surface-composer-card');
+          if (cardOff) {
+            cardOff.removeAttribute('data-ag-cs-prism-box');
+            cardOff.removeAttribute('data-ag-cs-caustic');
+          }
+          [
+            'ag-cs-composer-input-wrap',
+            'ag-cs-caret-probe-group',
+            'ag-cs-home-probe',
+            'ag-cs-conv-seat-probe',
+            'ag-cs-sidecar-iframe-probe',
+            'ag-cs-surface-opaque-popover',
+            'ag-cs-occluder-sheet',
+          ].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.remove();
+          });
+          return false;
+        }
+
+        html.setAttribute('data-ag-cs-style', '1');
+        html.setAttribute('data-ag-cs-theme', opts.theme || (html.classList.contains('light') ? 'light' : 'dark'));
+        html.setAttribute('data-ag-cs-palette', opts.palette !== undefined ? String(opts.palette) : 'obsidian');
+        html.setAttribute('data-ag-cs-composer', opts.composer !== undefined ? String(opts.composer) : 'on');
+        if (opts.home === null) {
+          html.removeAttribute('data-ag-cs-home');
+        } else {
+          html.setAttribute('data-ag-cs-home', opts.home !== undefined ? String(opts.home) : 'classic');
+        }
+        html.setAttribute('data-ag-cs-sidebar', opts.sidebar !== undefined ? String(opts.sidebar) : 'on');
+        html.setAttribute('data-ag-prism', '1.0.8');
+
+        var stEl = document.getElementById('ag-prism-obsidian-style');
+        if (!stEl) {
+          stEl = document.createElement('style');
+          stEl.id = 'ag-prism-obsidian-style';
+        }
+        stEl.textContent = obsidianPrismCss;
+        if (!stEl.parentNode) document.head.appendChild(stEl);
+        window.__reorderMockObsidianPrismStyle(opts.order || 'after');
+
+        var split = document.querySelector('[data-testid="sidebar-split"]');
+        if (split) {
+          var sbAside = split.querySelector(':scope > aside.agy-sidebar');
+          if (sbAside && !document.getElementById('ag-cs-sidebar-first-div')) {
+            var sbDiv = document.createElement('div');
+            sbDiv.id = 'ag-cs-sidebar-first-div';
+            sbDiv.className = 'bg-sidebar';
+            sbDiv.style.cssText = 'display:flex;flex-shrink:0;';
+            split.insertBefore(sbDiv, sbAside);
+            sbDiv.appendChild(sbAside);
+          }
+        }
+
+        var compOn = html.getAttribute('data-ag-cs-composer') === 'on';
+        var card = document.querySelector('.surface-composer-card');
+        if (card) {
+          if (compOn) {
+            card.setAttribute('data-ag-cs-prism-box', '1');
+            card.setAttribute('data-ag-cs-caustic', '1');
+          } else {
+            card.removeAttribute('data-ag-cs-prism-box');
+            card.removeAttribute('data-ag-cs-caustic');
+          }
+          var relWrap = document.getElementById('ag-cs-composer-input-wrap');
+          if (!relWrap) {
+            relWrap = document.createElement('div');
+            relWrap.id = 'ag-cs-composer-input-wrap';
+            relWrap.className = 'relative w-full';
+            var smoothEd = document.createElement('div');
+            smoothEd.id = 'ag-cs-smooth-caret-editor';
+            smoothEd.setAttribute('contenteditable', 'true');
+            smoothEd.setAttribute('data-ag-cs-smooth-caret', '1');
+            smoothEd.style.cssText = 'min-height:18px;outline:none;color:#ffffff;';
+            smoothEd.textContent = 'Smooth caret editor';
+            relWrap.appendChild(smoothEd);
+            var ta = document.getElementById('hub-composer-input');
+            card.insertBefore(relWrap, ta || null);
+          }
+          if (compOn) relWrap.setAttribute('data-ag-cs-fiber-camp', '1');
+          else relWrap.removeAttribute('data-ag-cs-fiber-camp');
+        }
+
+        var mainPane = document.getElementById('hub-main-pane');
+        if (mainPane) {
+          if (!document.getElementById('ag-cs-home-probe')) {
+            var homeEl = document.createElement('div');
+            homeEl.id = 'ag-cs-home-probe';
+            homeEl.className = 'agy-home';
+            homeEl.style.cssText = 'padding:4px 8px;';
+            var homeSheet = document.createElement('div');
+            homeSheet.id = 'ag-cs-home-sheet-probe';
+            homeSheet.setAttribute('data-ag-cs-home-sheet', '1');
+            homeSheet.style.cssText = 'padding:4px;';
+            homeSheet.textContent = 'Obsidian Home Sheet';
+            homeEl.appendChild(homeSheet);
+            mainPane.insertBefore(homeEl, mainPane.firstChild);
+          }
+          if (!document.getElementById('ag-cs-conv-seat-probe')) {
+            var convSeat = document.createElement('div');
+            convSeat.id = 'ag-cs-conv-seat-probe';
+            convSeat.setAttribute('data-ag-cs-conv-seat', '1');
+            convSeat.style.cssText = 'padding:4px 8px;';
+            convSeat.textContent = 'Obsidian Conversation Seat';
+            mainPane.insertBefore(convSeat, mainPane.firstChild);
+          }
+          if (!document.getElementById('ag-cs-caret-probe-group')) {
+            var caretGrp = document.createElement('div');
+            caretGrp.id = 'ag-cs-caret-probe-group';
+            caretGrp.style.cssText = 'display:flex;gap:6px;align-items:center;padding:2px 8px;';
+            var normEd = document.createElement('div');
+            normEd.id = 'ag-cs-normal-contenteditable';
+            normEd.setAttribute('contenteditable', 'true');
+            normEd.style.cssText = 'min-width:80px;color:#ffffff;';
+            normEd.textContent = 'Normal editable';
+            var monacoTa = document.createElement('textarea');
+            monacoTa.id = 'ag-cs-monaco-inputarea';
+            monacoTa.className = 'inputarea';
+            monacoTa.style.cssText = 'width:40px;height:18px;color:#ffffff;';
+            monacoTa.value = 'monaco';
+            var xtermTa = document.createElement('textarea');
+            xtermTa.id = 'ag-cs-xterm-textarea';
+            xtermTa.className = 'xterm-helper-textarea';
+            xtermTa.style.cssText = 'width:40px;height:18px;color:#ffffff;';
+            xtermTa.value = 'xterm';
+            caretGrp.appendChild(normEd);
+            caretGrp.appendChild(monacoTa);
+            caretGrp.appendChild(xtermTa);
+            mainPane.appendChild(caretGrp);
+          }
+        }
+
+        var auxPane = document.getElementById('hub-aux-pane');
+        if (auxPane && !document.getElementById('ag-cs-sidecar-iframe-probe')) {
+          var ifr = document.createElement('iframe');
+          ifr.id = 'ag-cs-sidecar-iframe-probe';
+          ifr.setAttribute('data-testid', 'sidecar-iframe');
+          ifr.src = 'about:blank';
+          ifr.style.cssText = 'width:120px;height:36px;border:0;';
+          auxPane.appendChild(ifr);
+        }
+
+        var shell = document.querySelector('.agy-shell');
+        if (shell) {
+          if (!document.getElementById('ag-cs-surface-opaque-popover')) {
+            var pop = document.createElement('div');
+            pop.id = 'ag-cs-surface-opaque-popover';
+            pop.className = 'surface-opaque bg-sidebar';
+            pop.style.cssText = 'position:fixed;left:-9999px;top:80px;width:160px;height:40px;background-color:#181822;';
+            pop.textContent = 'Opaque Popover';
+            shell.appendChild(pop);
+          }
+          if (!document.getElementById('ag-cs-occluder-sheet')) {
+            var occ = document.createElement('div');
+            occ.id = 'ag-cs-occluder-sheet';
+            occ.className = 'agy-sheet';
+            occ.setAttribute('data-browser-occluder', 'true');
+            occ.style.cssText = 'position:fixed;left:-9999px;top:130px;width:160px;height:40px;background-color:#1a1a24;';
+            occ.textContent = 'Occluder Sheet';
+            shell.appendChild(occ);
+          }
+        }
+        return true;
+      };
+
+      if (obsidianInitOpts) {
+        window.__setMockObsidianPrism(obsidianInitOpts);
+      }
     })();
   </script>
 </body>

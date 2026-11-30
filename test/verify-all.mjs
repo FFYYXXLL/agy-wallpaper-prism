@@ -13098,6 +13098,534 @@ async function main() {
         }).catch(() => {});
       }
     });
+
+    const buildObsidianAuditExpr = () => `(() => {
+      const html = document.documentElement;
+      const headKids = Array.from(document.head ? document.head.children : []);
+      const obsIdx = headKids.indexOf(document.getElementById('ag-prism-obsidian-style'));
+      const liveCssIdx = headKids.indexOf(document.getElementById('agy-prism-css'));
+      const liveCaretIdx = headKids.indexOf(document.getElementById('agy-prism-caret-css'));
+      const staticIdx = headKids.indexOf(document.getElementById('s312-static-sheet'));
+
+      const bf = (el, pseudo) => {
+        if (!el) return '';
+        const cs = pseudo ? getComputedStyle(el, pseudo) : getComputedStyle(el);
+        return cs.backdropFilter || cs.webkitBackdropFilter || 'none';
+      };
+      const bg = (el, pseudo) => {
+        if (!el) return '';
+        const cs = pseudo ? getComputedStyle(el, pseudo) : getComputedStyle(el);
+        return cs.backgroundColor;
+      };
+
+      const varProbe = document.createElement('div');
+      varProbe.id = 'ag-cs-var-probe';
+      varProbe.style.cssText = 'position:fixed;left:-9999px;top:0;width:8px;height:8px;pointer-events:none;background-color:var(--prism-surface-composer);background-image:var(--prism-sheen-composer);backdrop-filter:var(--prism-composer-backdrop);-webkit-backdrop-filter:var(--prism-composer-backdrop);';
+      const accentProbe = document.createElement('span');
+      accentProbe.id = 'ag-cs-accent-probe';
+      accentProbe.style.cssText = 'position:fixed;left:-9999px;top:0;pointer-events:none;color:var(--prism-accent);';
+      document.body.appendChild(varProbe);
+      document.body.appendChild(accentProbe);
+
+      try {
+        const outer = document.getElementById('mock-composer-outer-wrap');
+        const l2 = document.getElementById('antigravity.agentSidePanelInputBox');
+        const l4 = document.querySelector('.surface-composer-card');
+        const relWrap = document.getElementById('ag-cs-composer-input-wrap');
+        const fixedEl = document.getElementById('composer-fixed-probe');
+        const smoothEd = document.getElementById('ag-cs-smooth-caret-editor');
+        const normEd = document.getElementById('ag-cs-normal-contenteditable');
+        const normTa = document.getElementById('hub-composer-input');
+        const normIn = document.getElementById('v235-input-field');
+        const monacoTa = document.getElementById('ag-cs-monaco-inputarea');
+        const xtermTa = document.getElementById('ag-cs-xterm-textarea');
+
+        const outerCs = getComputedStyle(outer);
+        const l2Cs = getComputedStyle(l2);
+        const l2BeforeCs = getComputedStyle(l2, '::before');
+        const l4Cs = getComputedStyle(l4);
+        const l4BeforeCs = getComputedStyle(l4, '::before');
+        const l4AfterCs = getComputedStyle(l4, '::after');
+        const relWrapCs = relWrap ? getComputedStyle(relWrap) : null;
+        const relWrapAfterCs = relWrap ? getComputedStyle(relWrap, '::after') : null;
+        const probeCs = getComputedStyle(varProbe);
+        const accentCs = getComputedStyle(accentProbe);
+        const fixedRect = fixedEl ? fixedEl.getBoundingClientRect() : { top: -1, left: -1 };
+
+        return {
+          obsIdx,
+          liveCssIdx,
+          liveCaretIdx,
+          staticIdx,
+          wallpaperAttr: html.getAttribute('data-agy-prism-wallpaper'),
+          glassAttr: html.getAttribute('data-agy-prism-glass'),
+          csStyle: html.getAttribute('data-ag-cs-style'),
+          csPalette: html.getAttribute('data-ag-cs-palette'),
+          csComposer: html.getAttribute('data-ag-cs-composer'),
+          csHome: html.getAttribute('data-ag-cs-home'),
+          csSidebar: html.getAttribute('data-ag-cs-sidebar'),
+          outerTestId: outer?.getAttribute('data-testid'),
+          outerBg: outerCs.backgroundColor,
+          outerBorderTop: outerCs.borderTopWidth,
+          outerBlur: bf(outer),
+          l2Bg: l2Cs.backgroundColor,
+          l2Radius: l2Cs.borderRadius,
+          l2BorderTop: l2Cs.borderTopWidth,
+          l2BeforeContent: l2BeforeCs.content,
+          l2BeforeDisplay: l2BeforeCs.display,
+          l2BeforeBg: l2BeforeCs.backgroundColor,
+          l2BeforeBlur: bf(l2, '::before'),
+          l4Bg: l4Cs.backgroundColor,
+          l4BgImg: l4Cs.backgroundImage,
+          l4Blur: bf(l4),
+          l4Radius: l4Cs.borderRadius,
+          l4BorderTop: l4Cs.borderTopWidth,
+          l4BorderColor: l4Cs.borderTopColor,
+          l4Overflow: l4Cs.overflow,
+          l4ZIndex: l4Cs.zIndex,
+          l4BeforeContent: l4BeforeCs.content,
+          l4BeforeDisplay: l4BeforeCs.display,
+          l4BeforeZ: l4BeforeCs.zIndex,
+          l4BeforeBgImg: l4BeforeCs.backgroundImage,
+          l4BeforeBlur: bf(l4, '::before'),
+          l4AfterContent: l4AfterCs.content,
+          l4AfterDisplay: l4AfterCs.display,
+          l4AfterZ: l4AfterCs.zIndex,
+          l4AfterBgImg: l4AfterCs.backgroundImage,
+          relWrapRadius: relWrapCs ? relWrapCs.borderRadius : '',
+          relWrapAfterContent: relWrapAfterCs ? relWrapAfterCs.content : '',
+          relWrapAfterDisplay: relWrapAfterCs ? relWrapAfterCs.display : '',
+          relWrapAfterZ: relWrapAfterCs ? relWrapAfterCs.zIndex : '',
+          expectedComposerBg: probeCs.backgroundColor,
+          expectedComposerImg: probeCs.backgroundImage,
+          expectedComposerBlur: bf(varProbe),
+          composerBackdropVar: getComputedStyle(html).getPropertyValue('--prism-composer-backdrop').trim(),
+          fixedTop: Math.round(fixedRect.top),
+          fixedLeft: Math.round(fixedRect.left),
+          bodyBg: bg(document.body),
+          shellBg: bg(document.querySelector('.agy-shell')),
+          sheetBg: bg(document.getElementById('hub-browser-sheet')),
+          auxSheetBg: bg(document.getElementById('v234-aux-sheet-probe')),
+          homeBg: bg(document.getElementById('ag-cs-home-probe')),
+          homeSheetBg: bg(document.getElementById('ag-cs-home-sheet-probe')),
+          convSeatBg: bg(document.getElementById('ag-cs-conv-seat-probe')),
+          sidecarSlotBg: bg(document.querySelector('[data-testid="sidecar-iframe-slot"]')),
+          sidecarIframeBg: bg(document.querySelector('iframe[data-testid="sidecar-iframe"]')),
+          sidebarSplitDivBg: bg(document.querySelector('[data-testid="sidebar-split"] > div:first-child')),
+          topbarBgSidebarBg: bg(document.getElementById('v235-topbar-wrapper')),
+          asideBgSidebarBg: bg(document.querySelector('.agy-shell aside.agy-sidebar.bg-sidebar')),
+          opaquePopoverBg: bg(document.getElementById('ag-cs-surface-opaque-popover')),
+          topbarDropdownBg: bg(document.getElementById('hub-title-menu-dropdown')),
+          occluderSheetBg: bg(document.getElementById('ag-cs-occluder-sheet')),
+          rootBg: bg(document.getElementById('root')),
+          mainPaneBg: bg(document.getElementById('hub-main-pane')),
+          holeHtmlBg: bg(html),
+          smoothCaret: smoothEd ? getComputedStyle(smoothEd).caretColor : '',
+          normalEditableCaret: normEd ? getComputedStyle(normEd).caretColor : '',
+          normalTextareaCaret: normTa ? getComputedStyle(normTa).caretColor : '',
+          normalInputCaret: normIn ? getComputedStyle(normIn).caretColor : '',
+          monacoInputareaCaret: monacoTa ? getComputedStyle(monacoTa).caretColor : '',
+          monacoInputareaColor: monacoTa ? getComputedStyle(monacoTa).color : '',
+          xtermTextareaCaret: xtermTa ? getComputedStyle(xtermTa).caretColor : '',
+          xtermTextareaColor: xtermTa ? getComputedStyle(xtermTa).color : '',
+          accentRgb: accentCs.color,
+        };
+      } finally {
+        varProbe.remove();
+        accentProbe.remove();
+      }
+    })()`;
+
+    const assertObsidianStyleOrder = (snap, { mode, order, label }) => {
+      assert.ok(snap.obsIdx >= 0, `${label}: missing #ag-prism-obsidian-style`);
+      if (mode === 'live') {
+        assert.ok(snap.liveCssIdx >= 0 && snap.liveCaretIdx >= 0, `${label}: missing live Prism styles`);
+        if (order === 'before') {
+          assert.ok(snap.obsIdx < snap.liveCssIdx && snap.obsIdx < snap.liveCaretIdx, `${label}: expected Obsidian style before live Prism styles (${snap.obsIdx} vs ${snap.liveCssIdx}/${snap.liveCaretIdx})`);
+        } else {
+          assert.ok(snap.obsIdx > snap.liveCssIdx && snap.obsIdx > snap.liveCaretIdx, `${label}: expected Obsidian style after live Prism styles (${snap.obsIdx} vs ${snap.liveCssIdx}/${snap.liveCaretIdx})`);
+        }
+      } else {
+        assert.ok(snap.staticIdx >= 0, `${label}: missing static Prism style`);
+        if (order === 'before') {
+          assert.ok(snap.obsIdx < snap.staticIdx, `${label}: expected Obsidian style before static Prism style (${snap.obsIdx} vs ${snap.staticIdx})`);
+        } else {
+          assert.ok(snap.obsIdx > snap.staticIdx, `${label}: expected Obsidian style after static Prism style (${snap.obsIdx} vs ${snap.staticIdx})`);
+        }
+      }
+    };
+
+    const assertObsidianComposerCoexistence = (snap, { expectBlur, expectFocused, label }) => {
+      assert.equal(snap.outerTestId, 'agent-input-box', label);
+      assert.equal(snap.outerBg, 'rgba(0, 0, 0, 0)', `${label}: outer [data-testid="agent-input-box"] must be transparent`);
+      assert.equal(snap.outerBorderTop, '0px', `${label}: outer [data-testid="agent-input-box"] must not paint double-card border`);
+      assert.equal(snap.outerBlur, 'none', `${label}: outer [data-testid="agent-input-box"] must stay blur none`);
+      assert.equal(snap.l2Bg, 'rgba(0, 0, 0, 0)', `${label}: #antigravity.agentSidePanelInputBox must stay transparent`);
+      assert.equal(snap.l2Radius, '0px', `${label}: #antigravity.agentSidePanelInputBox must preserve Obsidian border-radius:0`);
+      assert.equal(snap.l2BorderTop, '0px', `${label}: #antigravity.agentSidePanelInputBox must preserve border:0`);
+      assert.equal(snap.l2BeforeContent, 'none', `${label}: #antigravity.agentSidePanelInputBox::before must NOT emit Wallpaper Prism glass layer`);
+      assert.equal(snap.l2BeforeBlur, 'none', `${label}: #antigravity.agentSidePanelInputBox::before must NOT have blur`);
+      assert.equal(parseAlphaFromCssColor(snap.l2BeforeBg), 0, `${label}: #antigravity.agentSidePanelInputBox::before must NOT paint bg (${snap.l2BeforeBg})`);
+
+      assert.equal(snap.l4Radius, '20px', `${label}: .surface-composer-card must preserve Obsidian --ag-cs-r-lg (20px), got ${snap.l4Radius}`);
+      assert.equal(snap.l4BorderTop, '1px', `${label}: .surface-composer-card must preserve 1px border`);
+      if (expectFocused) {
+        assert.equal(snap.l4BorderColor, 'rgba(168, 85, 247, 0.38)', `${label}: .surface-composer-card:focus-within border-color broken (${snap.l4BorderColor})`);
+      }
+      assert.equal(snap.l4Overflow, 'visible', `${label}: .surface-composer-card must preserve overflow:visible`);
+      assert.notEqual(snap.l4BeforeContent, 'none', `${label}: .surface-composer-card::before prism hover rim suppressed`);
+      assert.notEqual(snap.l4BeforeDisplay, 'none', `${label}: .surface-composer-card::before prism hover rim hidden`);
+      assert.equal(snap.l4BeforeZ, '7', `${label}: .surface-composer-card::before prism rim z-index altered`);
+      assert.notEqual(snap.l4BeforeBgImg, 'none', `${label}: .surface-composer-card::before prism rim gradient lost`);
+      assert.notEqual(snap.l4AfterContent, 'none', `${label}: [data-ag-cs-caustic="1"]::after suppressed`);
+      assert.notEqual(snap.l4AfterDisplay, 'none', `${label}: [data-ag-cs-caustic="1"]::after hidden`);
+      assert.equal(snap.l4AfterZ, '6', `${label}: [data-ag-cs-caustic="1"]::after z-index altered`);
+      assert.equal(snap.relWrapRadius, '12px', `${label}: .surface-composer-card > div.relative.w-full must preserve --ag-cs-r-md (12px)`);
+      assert.notEqual(snap.relWrapAfterContent, 'none', `${label}: [data-ag-cs-fiber-camp]::after suppressed`);
+      assert.notEqual(snap.relWrapAfterDisplay, 'none', `${label}: [data-ag-cs-fiber-camp]::after hidden`);
+      assert.equal(snap.relWrapAfterZ, '8', `${label}: [data-ag-cs-fiber-camp]::after z-index altered`);
+
+      assert.equal(snap.l4Bg, snap.expectedComposerBg, `${label}: .surface-composer-card did not receive --prism-surface-composer (${snap.l4Bg} vs ${snap.expectedComposerBg})`);
+      assert.notEqual(snap.l4Bg, 'rgba(20, 20, 28, 0.94)', `${label}: .surface-composer-card still shows Obsidian --_cg`);
+      assert.equal(snap.l4BgImg, snap.expectedComposerImg, `${label}: .surface-composer-card did not receive --prism-sheen-composer`);
+      assert.equal(snap.l4Blur, snap.expectedComposerBlur, `${label}: .surface-composer-card did not receive --prism-composer-backdrop`);
+      if (expectBlur) {
+        assert.match(snap.l4Blur, /blur\(/, `${label}: expected blur(...) on .surface-composer-card, got ${snap.l4Blur}`);
+      } else {
+        assert.equal(snap.composerBackdropVar, 'none', `${label}: Crisp Glass --prism-composer-backdrop must be none`);
+        assert.equal(snap.l4Blur, 'none', `${label}: Crisp Glass .surface-composer-card backdrop-filter must be none`);
+      }
+    };
+
+    const assertObsidianComposerNormalFallback = (snap, { label }) => {
+      assert.ok(parseAlphaFromCssColor(snap.l2BeforeBg) >= 0.50, `${label}: normal #antigravity::before glass missing (${snap.l2BeforeBg})`);
+      assert.match(snap.l2BeforeBlur, /blur\(/, `${label}: normal #antigravity::before blur missing (${snap.l2BeforeBlur})`);
+      assert.notEqual(snap.l2Radius, '0px', `${label}: normal #antigravity border-radius must remain rounded (${snap.l2Radius})`);
+      assert.equal(snap.l4Bg, 'rgba(0, 0, 0, 0)', `${label}: normal .surface-composer-card must stay hollowed transparent`);
+      assert.equal(snap.l4Radius, '0px', `${label}: normal .surface-composer-card must strip inner radius to 0px`);
+      assert.equal(snap.l4BeforeBlur, 'none', `${label}: normal .surface-composer-card::before blur must stay none`);
+      assert.equal(snap.l4BeforeDisplay, 'none', `${label}: normal .surface-composer-card::before must stay suppressed`);
+      assert.equal(snap.fixedTop, 0, `${label}: normal #composer-fixed-probe trapped (top=${snap.fixedTop})`);
+      assert.equal(snap.fixedLeft, 0);
+    };
+
+    const assertObsidianHollowNonHost = (snap, { label }) => {
+      const hollowTargets = [
+        ['body', snap.bodyBg],
+        ['.agy-shell', snap.shellBg],
+        ['.agy-sheet', snap.sheetBg],
+        ['#v234-aux-sheet-probe.agy-sheet', snap.auxSheetBg],
+        ['.agy-home', snap.homeBg],
+        ['[data-ag-cs-home-sheet="1"]', snap.homeSheetBg],
+        ['[data-ag-cs-conv-seat="1"]', snap.convSeatBg],
+        ['[data-testid="sidecar-iframe-slot"]', snap.sidecarSlotBg],
+        ['iframe[data-testid="sidecar-iframe"]', snap.sidecarIframeBg],
+        ['[data-testid="sidebar-split"] > div:first-child', snap.sidebarSplitDivBg],
+        ['.agy-shell #v235-topbar-wrapper.bg-sidebar', snap.topbarBgSidebarBg],
+        ['.agy-shell aside.agy-sidebar.bg-sidebar', snap.asideBgSidebarBg],
+      ];
+      for (const [sel, val] of hollowTargets) {
+        assert.equal(val, 'rgba(0, 0, 0, 0)', `${label}: ${sel} must compute to transparent, got ${val}`);
+      }
+      assert.ok(parseAlphaFromCssColor(snap.opaquePopoverBg) >= 0.50, `${label}: .surface-opaque.bg-sidebar popover was hollowed (${snap.opaquePopoverBg})`);
+      assert.ok(parseAlphaFromCssColor(snap.topbarDropdownBg) >= 0.50, `${label}: #hub-title-menu-dropdown.surface-opaque.bg-sidebar was hollowed (${snap.topbarDropdownBg})`);
+      assert.ok(parseAlphaFromCssColor(snap.occluderSheetBg) >= 0.90, `${label}: .agy-sheet[data-browser-occluder="true"] was hollowed (${snap.occluderSheetBg})`);
+    };
+
+    const assertObsidianCaretCoexistence = (snap, { label }) => {
+      assert.equal(snap.smoothCaret, 'rgba(0, 0, 0, 0)', `${label}: [contenteditable="true"][data-ag-cs-smooth-caret="1"] lost transparent caret-color (got ${snap.smoothCaret})`);
+      assert.notEqual(snap.accentRgb, 'rgb(255, 255, 255)', `${label}: --prism-accent probe unexpectedly white`);
+      assert.equal(snap.normalEditableCaret, snap.accentRgb, `${label}: normal [contenteditable="true"] did not receive --prism-accent (${snap.normalEditableCaret} vs ${snap.accentRgb})`);
+      assert.equal(snap.normalTextareaCaret, snap.accentRgb, `${label}: normal textarea did not receive --prism-accent (${snap.normalTextareaCaret} vs ${snap.accentRgb})`);
+      assert.equal(snap.normalInputCaret, snap.accentRgb, `${label}: normal input did not receive --prism-accent (${snap.normalInputCaret} vs ${snap.accentRgb})`);
+      assert.equal(snap.monacoInputareaCaret, snap.monacoInputareaColor, `${label}: textarea.inputarea was not excluded (${snap.monacoInputareaCaret} vs ${snap.monacoInputareaColor})`);
+      assert.notEqual(snap.monacoInputareaCaret, snap.accentRgb, `${label}: textarea.inputarea received forced accent caret-color`);
+      assert.equal(snap.xtermTextareaCaret, snap.xtermTextareaColor, `${label}: textarea.xterm-helper-textarea was not excluded (${snap.xtermTextareaCaret} vs ${snap.xtermTextareaColor})`);
+      assert.notEqual(snap.xtermTextareaCaret, snap.accentRgb, `${label}: textarea.xterm-helper-textarea received forced accent caret-color`);
+    };
+
+    await check('S3-11: Issue #14 Live (`wallpaper-inject.js`) Obsidian Prism Coexistence — Composer, Non-`host`/Warm/Sidebar Hollowing, Smooth Caret, Dual CSS Order, Crisp & Fail-Open E2E', '@exec-v24-tests', async () => {
+      await engine.applyWallpaper(auroraItem.id, {
+        skinEnabled: true,
+        startupMode: 'gentle-auto',
+        preset: 'islands',
+        layoutMode: 'islands',
+        glassSurfaces: true,
+        glassBlur: 16,
+        borders: 'on',
+        shadows: true,
+        colorScheme: 'prism-default',
+        themeMode: 'dark',
+        regions: null,
+        surfaceTints: null,
+      });
+
+      const bootLiveHub = async (page) => {
+        await page.evaluate(
+          buildHostMicroBootstrap({
+            hostOrigin: studio.origin,
+            capToken: studio.hostCapToken,
+            triggerMode: 'both',
+            startupMode: 'gentle-auto',
+            skinEnabled: true,
+          }),
+        );
+        const dl = Date.now() + 3500;
+        while (Date.now() < dl) {
+          if (await page.evaluate(`document.documentElement.getAttribute('data-agy-prism-wallpaper') === 'ready'`)) break;
+          await sleep(40);
+        }
+        assert.equal(await page.evaluate(`document.documentElement.getAttribute('data-agy-prism-wallpaper')`), 'ready', 'S3-11 Live Hub did not reach ready');
+      };
+
+      const hubBefore = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+      const hubAfter = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+      const hubFailOpen = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+
+      try {
+        // Order A: Obsidian Prism <style> inserted BEFORE Wallpaper Prism
+        await hubBefore.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' })`);
+        await bootLiveHub(hubBefore);
+        await hubBefore.evaluate(`window.__reorderMockObsidianPrismStyle('before'); document.getElementById('ag-cs-smooth-caret-editor')?.focus();`);
+        await sleep(250);
+        const beforeObs = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(beforeObs, { mode: 'live', order: 'before', label: 'Live/before/obsidian' });
+        assertObsidianComposerCoexistence(beforeObs, { expectBlur: true, expectFocused: true, label: 'Live/before/obsidian' });
+        assertObsidianHollowNonHost(beforeObs, { label: 'Live/before/obsidian' });
+        assertObsidianCaretCoexistence(beforeObs, { label: 'Live/before/obsidian' });
+
+        // Crisp Glass (glassBlur: 0) in order=before
+        await hubBefore.evaluate(`window.__agyPrism.updateConfig({ preset: 'crisp', glassBlur: 0, borders: 'on' }); window.__reorderMockObsidianPrismStyle('before');`);
+        await sleep(80);
+        const beforeCrisp = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(beforeCrisp, { mode: 'live', order: 'before', label: 'Live/before/crisp' });
+        assertObsidianComposerCoexistence(beforeCrisp, { expectBlur: false, expectFocused: true, label: 'Live/before/crisp' });
+
+        // Warm palette + studio / omitted data-ag-cs-home + host sidebar + browser-hole + negative composer=off / no-cs
+        await hubBefore.evaluate(`window.__agyPrism.updateConfig({ preset: 'islands', glassBlur: 16, borders: 'on' }); window.__setMockObsidianPrism({ enabled: true, palette: 'warm', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' });`);
+        await sleep(80);
+        const beforeWarm = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(beforeWarm, { mode: 'live', order: 'before', label: 'Live/before/warm' });
+        assertObsidianHollowNonHost(beforeWarm, { label: 'Live/before/warm' });
+
+        for (const homeVal of ['studio', null]) {
+          await hubBefore.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: ${JSON.stringify(homeVal)}, sidebar: 'on', order: 'before' });`);
+          const homeSnap = await hubBefore.evaluate(buildObsidianAuditExpr());
+          assert.equal(homeSnap.homeBg, 'rgba(0, 0, 0, 0)', `Live/before home=${homeVal}: .agy-home must be transparent`);
+        }
+
+        await hubBefore.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'host', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' });`);
+        const beforeHostSb = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assert.equal(beforeHostSb.sidebarSplitDivBg, 'rgba(0, 0, 0, 0)', 'Live/before palette=host + sidebar=on: [data-testid="sidebar-split"] > div:first-child must be transparent');
+
+        await hubBefore.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' }); window.__setMockBrowserHole(true);`);
+        await sleep(60);
+        const holeSnap = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assert.equal(holeSnap.holeHtmlBg, 'rgba(0, 0, 0, 0)', 'Live browser-hole html must stay transparent');
+        assert.equal(holeSnap.bodyBg, 'rgba(0, 0, 0, 0)', 'Live browser-hole body must stay transparent');
+        assert.equal(holeSnap.shellBg, 'rgba(0, 0, 0, 0)', 'Live browser-hole .agy-shell must stay transparent');
+        assert.equal(holeSnap.sidecarSlotBg, 'rgba(0, 0, 0, 0)', 'Live browser-hole [data-testid="sidecar-iframe-slot"] must stay transparent');
+        assert.equal(holeSnap.sheetBg, 'rgba(0, 0, 0, 0)', 'Live browser-hole .agy-sheet must stay transparent');
+        await hubBefore.evaluate(`window.__setMockBrowserHole(false);`);
+
+        // Negative cases: composer="off" and no data-ag-cs-style
+        await hubBefore.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'off', home: 'classic', sidebar: 'on', order: 'before' });`);
+        await sleep(60);
+        const beforeCompOff = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assertObsidianComposerNormalFallback(beforeCompOff, { label: 'Live/before/composer=off' });
+
+        await hubBefore.evaluate(`window.__setMockObsidianPrism(false);`);
+        await sleep(60);
+        const beforeNoCs = await hubBefore.evaluate(buildObsidianAuditExpr());
+        assertObsidianComposerNormalFallback(beforeNoCs, { label: 'Live/before/no-obsidian' });
+
+        // Order B: Obsidian Prism <style> inserted AFTER Wallpaper Prism
+        await bootLiveHub(hubAfter);
+        await hubAfter.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'after' }); document.getElementById('ag-cs-smooth-caret-editor')?.focus();`);
+        await sleep(250);
+        const afterObs = await hubAfter.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(afterObs, { mode: 'live', order: 'after', label: 'Live/after/obsidian' });
+        assertObsidianComposerCoexistence(afterObs, { expectBlur: true, expectFocused: true, label: 'Live/after/obsidian' });
+        assertObsidianHollowNonHost(afterObs, { label: 'Live/after/obsidian' });
+        assertObsidianCaretCoexistence(afterObs, { label: 'Live/after/obsidian' });
+
+        await hubAfter.evaluate(`window.__agyPrism.updateConfig({ preset: 'crisp', glassBlur: 0, borders: 'on' }); window.__reorderMockObsidianPrismStyle('after');`);
+        await sleep(80);
+        const afterCrisp = await hubAfter.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(afterCrisp, { mode: 'live', order: 'after', label: 'Live/after/crisp' });
+        assertObsidianComposerCoexistence(afterCrisp, { expectBlur: false, expectFocused: true, label: 'Live/after/crisp' });
+
+        await hubAfter.evaluate(`window.__agyPrism.updateConfig({ preset: 'islands', glassBlur: 16, borders: 'on' }); window.__setMockObsidianPrism({ enabled: true, palette: 'warm', composer: 'on', home: 'classic', sidebar: 'on', order: 'after' });`);
+        await sleep(80);
+        const afterWarm = await hubAfter.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(afterWarm, { mode: 'live', order: 'after', label: 'Live/after/warm' });
+        assertObsidianHollowNonHost(afterWarm, { label: 'Live/after/warm' });
+
+        await hubAfter.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'host', composer: 'on', home: 'classic', sidebar: 'on', order: 'after' });`);
+        const afterHostSb = await hubAfter.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(afterHostSb, { mode: 'live', order: 'after', label: 'Live/after/host-sb' });
+        assert.equal(afterHostSb.sidebarSplitDivBg, 'rgba(0, 0, 0, 0)', 'Live/after palette=host + sidebar=on: [data-testid="sidebar-split"] > div:first-child must be transparent');
+
+        await hubAfter.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'off', home: 'classic', sidebar: 'on', order: 'after' });`);
+        await sleep(60);
+        const afterCompOff = await hubAfter.evaluate(buildObsidianAuditExpr());
+        assertObsidianStyleOrder(afterCompOff, { mode: 'live', order: 'after', label: 'Live/after/composer=off' });
+        assertObsidianComposerNormalFallback(afterCompOff, { label: 'Live/after/composer=off' });
+
+        // Live Fail-Open Safety: broken 404 video keeps fail-open solid surfaces & no Wallpaper Prism composer glass
+        await hubFailOpen.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' });`);
+        await hubFailOpen.evaluate(
+          buildHostMicroBootstrap({
+            hostOrigin: studio.origin,
+            capToken: studio.hostCapToken,
+            triggerMode: 'both',
+            startupMode: 'gentle-auto',
+            skinEnabled: true,
+          }),
+        );
+        const foWait = Date.now() + 3000;
+        while (Date.now() < foWait) {
+          if (await hubFailOpen.evaluate(`Boolean(window.__agyPrism && typeof window.__agyPrism.applyPayload === 'function')`)) break;
+          await sleep(35);
+        }
+        const stBroken = await studio.getState();
+        const brokenVideoItem = {
+          ...videoItem,
+          id: 'broken-404-obsidian-probe',
+          title: 'Broken 404 Obsidian Probe',
+          kind: 'video',
+          mediaUrl: `${mediaOrigin}/media/__broken_404_video__.mp4`,
+          thumbUrl: '',
+        };
+        const brokenPayload = buildClientSkinPayload(stBroken.config, brokenVideoItem, stBroken.mediaOrigin, { skinEnabled: true });
+        await hubFailOpen.evaluate(`window.__agyPrism.applyPayload(${JSON.stringify(brokenPayload)})`);
+        await sleep(450);
+        const foSnap = await hubFailOpen.evaluate(buildObsidianAuditExpr());
+        assert.notEqual(foSnap.wallpaperAttr, 'ready', 'Live Fail-Open: broken 404 video must NOT set data-agy-prism-wallpaper="ready"');
+        assert.equal(foSnap.rootBg, 'rgb(7, 7, 8)', `Live Fail-Open: #root hollowed instead of solid (${foSnap.rootBg})`);
+        assert.equal(foSnap.mainPaneBg, 'rgb(7, 7, 8)', `Live Fail-Open: .browser-hole-opaque hollowed (${foSnap.mainPaneBg})`);
+        assert.notEqual(foSnap.bodyBg, 'rgba(0, 0, 0, 0)', `Live Fail-Open: body must stay opaque (${foSnap.bodyBg})`);
+        assert.equal(foSnap.l4Blur, 'none', `Live Fail-Open: .surface-composer-card must stay blur none (${foSnap.l4Blur})`);
+        assert.equal(foSnap.l4Bg, 'rgba(20, 20, 28, 0.94)', `Live Fail-Open: .surface-composer-card must retain Obsidian --_cg (${foSnap.l4Bg})`);
+
+        assert.deepEqual(hubBefore.pageExceptions, []);
+        assert.deepEqual(hubAfter.pageExceptions, []);
+        assert.deepEqual(hubFailOpen.pageExceptions, []);
+        return 'Live Obsidian Prism coexistence (before+after order, obsidian/warm/host, crisp, browser-hole, composer=off, fail-open, smooth-caret) verified';
+      } finally {
+        await browser.closePage(hubFailOpen).catch(() => {});
+        await browser.closePage(hubAfter).catch(() => {});
+        await browser.closePage(hubBefore).catch(() => {});
+        await engine.applyWallpaper(auroraItem.id, {
+          skinEnabled: true,
+          startupMode: 'gentle-auto',
+          preset: 'islands',
+          layoutMode: 'islands',
+          glassBlur: 16,
+          borders: 'on',
+          regions: null,
+          surfaceTints: null,
+        }).catch(() => {});
+      }
+    });
+
+    await check('S3-12: Issue #14 Static (`buildStaticCssSheet`) Obsidian Prism Coexistence — Dual CSS Order, Composer, Non-`host`/Warm/Sidebar Hollowing, Crisp & Smooth Caret E2E', '@exec-v24-tests', async () => {
+      const st = await studio.getState();
+      const baseCfg = {
+        ...st.config,
+        skinEnabled: true,
+        preset: 'islands',
+        layoutMode: 'islands',
+        glassSurfaces: true,
+        glassBlur: 16,
+        borders: 'on',
+        shadows: true,
+        colorScheme: 'prism-default',
+        themeMode: 'dark',
+        regions: null,
+        surfaceTints: null,
+      };
+      const staticCssBlur = buildStaticCssSheet(buildClientSkinPayload(baseCfg, auroraItem, st.mediaOrigin, { skinEnabled: true }));
+      const staticCssCrisp = buildStaticCssSheet(buildClientSkinPayload({ ...baseCfg, preset: 'crisp', glassBlur: 0 }, auroraItem, st.mediaOrigin, { skinEnabled: true }));
+
+      for (const order of ['before', 'after']) {
+        const hubStatic = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+        try {
+          if (order === 'before') {
+            await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'before' });`);
+          }
+          await hubStatic.evaluate(`(() => {
+            const stEl = document.createElement('style');
+            stEl.id = 's312-static-sheet';
+            stEl.textContent = ${JSON.stringify(staticCssBlur)};
+            document.head.appendChild(stEl);
+          })()`);
+          if (order === 'after') {
+            await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: 'after' });`);
+          }
+          await hubStatic.evaluate(`window.__reorderMockObsidianPrismStyle(${JSON.stringify(order)}); document.getElementById('ag-cs-smooth-caret-editor')?.focus();`);
+          await sleep(250);
+
+          const obsSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianStyleOrder(obsSnap, { mode: 'static', order, label: `Static/${order}/obsidian` });
+          assertObsidianComposerCoexistence(obsSnap, { expectBlur: true, expectFocused: true, label: `Static/${order}/obsidian` });
+          assertObsidianHollowNonHost(obsSnap, { label: `Static/${order}/obsidian` });
+          assertObsidianCaretCoexistence(obsSnap, { label: `Static/${order}/obsidian` });
+
+          // Crisp Glass (glassBlur: 0)
+          await hubStatic.evaluate(`document.getElementById('s312-static-sheet').textContent = ${JSON.stringify(staticCssCrisp)}; window.__reorderMockObsidianPrismStyle(${JSON.stringify(order)});`);
+          await sleep(60);
+          const crispSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianStyleOrder(crispSnap, { mode: 'static', order, label: `Static/${order}/crisp` });
+          assertObsidianComposerCoexistence(crispSnap, { expectBlur: false, expectFocused: true, label: `Static/${order}/crisp` });
+
+          // Restore blur sheet, check warm palette + home variants + host sidebar + browser-hole + composer=off + no-cs
+          await hubStatic.evaluate(`document.getElementById('s312-static-sheet').textContent = ${JSON.stringify(staticCssBlur)}; window.__setMockObsidianPrism({ enabled: true, palette: 'warm', composer: 'on', home: 'classic', sidebar: 'on', order: ${JSON.stringify(order)} });`);
+          await sleep(60);
+          const warmSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianStyleOrder(warmSnap, { mode: 'static', order, label: `Static/${order}/warm` });
+          assertObsidianHollowNonHost(warmSnap, { label: `Static/${order}/warm` });
+
+          for (const homeVal of ['studio', null]) {
+            await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: ${JSON.stringify(homeVal)}, sidebar: 'on', order: ${JSON.stringify(order)} });`);
+            const hSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+            assert.equal(hSnap.homeBg, 'rgba(0, 0, 0, 0)', `Static/${order} home=${homeVal}: .agy-home must be transparent`);
+          }
+
+          await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'host', composer: 'on', home: 'classic', sidebar: 'on', order: ${JSON.stringify(order)} });`);
+          const hostSbSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianStyleOrder(hostSbSnap, { mode: 'static', order, label: `Static/${order}/host-sb` });
+          assert.equal(hostSbSnap.sidebarSplitDivBg, 'rgba(0, 0, 0, 0)', `Static/${order} palette=host + sidebar=on: [data-testid="sidebar-split"] > div:first-child must be transparent`);
+
+          await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'on', home: 'classic', sidebar: 'on', order: ${JSON.stringify(order)} }); window.__setMockBrowserHole(true);`);
+          await sleep(50);
+          const holeSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assert.equal(holeSnap.holeHtmlBg, 'rgba(0, 0, 0, 0)', `Static/${order} browser-hole html must stay transparent`);
+          assert.equal(holeSnap.bodyBg, 'rgba(0, 0, 0, 0)', `Static/${order} browser-hole body must stay transparent`);
+          assert.equal(holeSnap.shellBg, 'rgba(0, 0, 0, 0)', `Static/${order} browser-hole .agy-shell must stay transparent`);
+          assert.equal(holeSnap.sidecarSlotBg, 'rgba(0, 0, 0, 0)', `Static/${order} browser-hole [data-testid="sidecar-iframe-slot"] must stay transparent`);
+          assert.equal(holeSnap.sheetBg, 'rgba(0, 0, 0, 0)', `Static/${order} browser-hole .agy-sheet must stay transparent`);
+          await hubStatic.evaluate(`window.__setMockBrowserHole(false);`);
+
+          await hubStatic.evaluate(`window.__setMockObsidianPrism({ enabled: true, palette: 'obsidian', composer: 'off', home: 'classic', sidebar: 'on', order: ${JSON.stringify(order)} });`);
+          await sleep(50);
+          const compOffSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianStyleOrder(compOffSnap, { mode: 'static', order, label: `Static/${order}/composer=off` });
+          assertObsidianComposerNormalFallback(compOffSnap, { label: `Static/${order}/composer=off` });
+
+          await hubStatic.evaluate(`window.__setMockObsidianPrism(false);`);
+          await sleep(50);
+          const noCsSnap = await hubStatic.evaluate(buildObsidianAuditExpr());
+          assertObsidianComposerNormalFallback(noCsSnap, { label: `Static/${order}/no-obsidian` });
+
+          assert.deepEqual(hubStatic.pageExceptions, []);
+        } finally {
+          await browser.closePage(hubStatic).catch(() => {});
+        }
+      }
+
+      return 'Static buildStaticCssSheet Obsidian Prism coexistence (before+after order, obsidian/warm/host, crisp, browser-hole, composer=off, smooth-caret) verified';
+    });
   } finally {
     await browser.close().catch(() => {});
     if (fallbackMediaSrv) await fallbackMediaSrv.close().catch(() => {});

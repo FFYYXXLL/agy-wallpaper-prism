@@ -3521,6 +3521,18 @@
       '}'
     );
 
+    // Obsidian Prism coexistence: hollow non-host palette solid surfaces (`L119`, `L180a`, `L183`, `L197-198`, `L207`)
+    var GW_CS_NON_HOST = GW + '[data-ag-cs-style]:not([data-ag-cs-palette="host"])';
+    out.push(
+      GW_CS_NON_HOST + ':not([data-prism-ignore]) > ' + BODY_THEME + ':not([data-browser-occluder]):not([data-prism-ignore]),\n' +
+      GW_CS_NON_HOST + ' :is(.agy-shell, .agy-sheet:not([data-browser-occluder]), [data-ag-cs-home-sheet="1"], [data-ag-cs-conv-seat="1"], [data-testid="sidecar-iframe-slot"], iframe[data-testid="sidecar-iframe"]):not([data-browser-occluder]):not([data-prism-ignore]),\n' +
+      GW_CS_NON_HOST + ':not([data-prism-ignore]) > ' + BODY_THEME + ':not([data-browser-occluder]):not([data-prism-ignore]) .agy-home:not([data-browser-occluder]):not([data-prism-ignore]) {\n' +
+      '  background: transparent !important;\n' +
+      '  background-color: transparent !important;\n' +
+      '  background-image: none !important;\n' +
+      '}'
+    );
+
     var LEFT_SB_SCOPE =
       ':is([data-testid="sidebar-split"] > div:first-child, .agy-sidebar, aside[data-side-panel-body]:not(.agy-sheet *):not([data-testid="aux-pane-split"] *))';
 
@@ -3722,6 +3734,23 @@
       '}\n' +
       GW + ' .surface-opaque.bg-background {\n' +
       '  background-color: var(--prism-surface-card) !important;\n' +
+      '}'
+    );
+
+    // Obsidian Prism coexistence: keep sidebar split host (including palette="host" when sidebar="on")
+    // and non-host .agy-shell .bg-sidebar wrappers hollowed over Wallpaper Prism `::before` carriers (`L568`, `L180b`)
+    out.push(
+      GW + '[data-ag-cs-style][data-ag-cs-sidebar="on"]:not([data-prism-ignore]) [data-testid="sidebar-split"] > div:first-child:not([data-browser-occluder]):not([data-prism-ignore]) {\n' +
+      '  background: transparent !important;\n' +
+      '  background-color: transparent !important;\n' +
+      '  background-image: none !important;\n' +
+      '  backdrop-filter: none !important;\n' +
+      '  -webkit-backdrop-filter: none !important;\n' +
+      '}\n' +
+      GW_CS_NON_HOST + ':not([data-prism-ignore]) .agy-shell :is(div, aside).bg-sidebar:not(.surface-opaque):not(.sticky):not([style*="sticky"]):not([data-sidebar-section-drop-id]):not([data-testid="project-header"]):not([data-project-card]):not([data-browser-occluder]):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([data-prism-ignore]) {\n' +
+      '  background: transparent !important;\n' +
+      '  background-color: transparent !important;\n' +
+      '  background-image: none !important;\n' +
       '}'
     );
 
@@ -4062,14 +4091,16 @@
       '}'
     );
 
+    var NO_CS_COMP = ':not([data-ag-cs-style][data-ag-cs-composer="on"])';
+    var GW_COMP = GW + NO_CS_COMP;
     var compHostList = GLASS_CARRIER_COMPOSERS.map(function (s) {
-      return GW + ' ' + s;
+      return GW_COMP + ' ' + s;
     }).join(',\n');
     var compBeforeList = GLASS_CARRIER_COMPOSERS.map(function (s) {
-      return GW + ' ' + s + '::before';
+      return GW_COMP + ' ' + s + '::before';
     }).join(',\n');
     var compAfterList = GLASS_CARRIER_COMPOSERS.map(function (s) {
-      return GW + ' ' + s + '::after';
+      return GW_COMP + ' ' + s + '::after';
     }).join(',\n');
 
     // #7 Composer Single-Carrier Flattening (B6: zero --color-card-border wipe, GW Fail-Open on all branches, fixed-probe top=0 safe)
@@ -4109,8 +4140,8 @@
       '  content: none !important;\n' +
       '  display: none !important;\n' +
       '}\n' +
-      GW + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock),\n' +
-      GW + ' [data-testid="agent-input-box"]:not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock):is(:has(> #antigravity\\.agentSidePanelInputBox), :has([data-testid="agent-input-box"])) {\n' +
+      GW_COMP + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock),\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock):is(:has(> #antigravity\\.agentSidePanelInputBox), :has([data-testid="agent-input-box"])) {\n' +
       '  background: transparent !important;\n' +
       '  background-color: transparent !important;\n' +
       '  background-image: none !important;\n' +
@@ -4120,18 +4151,18 @@
       '  backdrop-filter: none !important;\n' +
       '  -webkit-backdrop-filter: none !important;\n' +
       '}\n' +
-      GW + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock)::before,\n' +
-      GW + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock)::after {\n' +
+      GW_COMP + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock)::before,\n' +
+      GW_COMP + ' :is([data-main-content-body], [data-testid="conversation-view"], [data-testid="aux-pane-split"]) :is(div, section):has(> #antigravity\\.agentSidePanelInputBox):not([data-main-content-body]):not([data-testid="conversation-view"]):not([data-testid="aux-pane-split"]):not([data-testid="aux-pane-split"] > :first-child):not(.agy-shell):not(.agy-inset-shell):not(.composer-dock)::after {\n' +
       '  content: none !important;\n' +
       '  background: none !important;\n' +
       '  border: none !important;\n' +
       '  box-shadow: none !important;\n' +
       '}\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox > :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"], div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"]):not([role="menu"]):not([role="listbox"])),\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"]),\n' +
-      GW + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"]),\n' +
-      GW + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) > :not(.surface-composer-card):has(~ .surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"]):not([role="menu"]):not([role="listbox"]),\n' +
-      GW + ' :is(#antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer) > :is(div.relative.w-full, .agy-composer-footer, form, [data-testid="composer-editor-container"]) {\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox > :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"], div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"]):not([role="menu"]):not([role="listbox"])),\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"]),\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"]),\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) > :not(.surface-composer-card):has(~ .surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"]):not([role="menu"]):not([role="listbox"]),\n' +
+      GW_COMP + ' :is(#antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer) > :is(div.relative.w-full, .agy-composer-footer, form, [data-testid="composer-editor-container"]) {\n' +
       '  background: transparent !important;\n' +
       '  background-color: transparent !important;\n' +
       '  background-image: none !important;\n' +
@@ -4142,18 +4173,24 @@
       '  backdrop-filter: none !important;\n' +
       '  -webkit-backdrop-filter: none !important;\n' +
       '}\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::before,\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::after,\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox > div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"])::before,\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox > div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"])::after,\n' +
-      GW + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::before,\n' +
-      GW + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::after {\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::before,\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::after,\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox > div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"])::before,\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox > div:first-child:has(~ .surface-composer-card):not(.surface-composer-card):not([data-testid*="attachment"]):not([data-testid*="chip"])::after,\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::before,\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) :is(.surface-composer-card, .surface-composer, .agy-composer, [data-testid="agent-input-box"])::after {\n' +
       '  content: none !important;\n' +
       '  display: none !important;\n' +
       '}\n' +
-      GW + ' #antigravity\\.agentSidePanelInputBox > .surface-composer-card:not(:first-child),\n' +
-      GW + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) > .surface-composer-card:not(:first-child) {\n' +
+      GW_COMP + ' #antigravity\\.agentSidePanelInputBox > .surface-composer-card:not(:first-child),\n' +
+      GW_COMP + ' [data-testid="agent-input-box"]:not(#antigravity\\.agentSidePanelInputBox):not(:has(#antigravity\\.agentSidePanelInputBox)) > .surface-composer-card:not(:first-child) {\n' +
       '  border-top: 1px solid var(--prism-border-composer-divider, var(--prism-border-composer)) !important;\n' +
+      '}\n' +
+      GW + '[data-ag-cs-style][data-ag-cs-composer="on"] ' + BODY_THEME + ' .surface-composer-card {\n' +
+      '  background-color: var(--prism-surface-composer) !important;\n' +
+      '  background-image: var(--prism-sheen-composer) !important;\n' +
+      '  backdrop-filter: var(--prism-composer-backdrop) !important;\n' +
+      '  -webkit-backdrop-filter: var(--prism-composer-backdrop) !important;\n' +
       '}'
     );
 
@@ -4761,7 +4798,7 @@
       (doc.head || doc.documentElement).appendChild(existing);
     }
     existing.textContent =
-      'html[' + GLASS_ATTR + '="ready"] :is(textarea, input:not([type="range"]):not([type="checkbox"]):not([type="color"]), [contenteditable="true"]) { caret-color: ' +
+      'html[' + GLASS_ATTR + '="ready"] :is(textarea:not([data-ag-cs-smooth-caret="1"]):not(.inputarea):not(.xterm-helper-textarea):not([data-prism-ignore]), input:not([type="range"]):not([type="checkbox"]):not([type="color"]):not([data-ag-cs-smooth-caret="1"]):not([data-prism-ignore]), [contenteditable="true"]:not([data-ag-cs-smooth-caret="1"]):not([data-prism-ignore])) { caret-color: ' +
       color +
       ' !important; }\n' +
       'html[' + GLASS_ATTR + '="ready"] .monaco-editor .cursors-layer > .cursor { background-color: ' +
