@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Comprehensive Automated Verification & Visual E2E Suite (`test/verify-all.mjs`) — v2.4.1
+ * Comprehensive Automated Verification & Visual E2E Suite (`test/verify-all.mjs`) — v2.4.2
  *
- * Verifies 100% of `agy-wallpaper-prism` v1.x + Gentle Fail-Open v2.2.0 + v2.3.0 + v2.4.1 specifications across:
- *   Suite 1 — Manifest (v2.4.1), Bundle, Skills, Sidecar (`on-failure`), Zero-Enable CDP Static Audit,
+ * Verifies 100% of `agy-wallpaper-prism` v1.x + Gentle Fail-Open v2.2.0 + v2.3.0 + v2.4.2 specifications across:
+ *   Suite 1 — Manifest (v2.4.2), Bundle, Skills, Sidecar (`on-failure`), Zero-Enable CDP Static Audit,
  *             Zero-PII Audit & SHA-256 Workspace <-> Global Plugin Sync
  *   Suite 2 — Backend Engine, DSH Parity, Co-Keyed Storage, Two-Phase `fsync` Boot Canary Circuit-Breaker
  *             (`canary.json` arming -> tripped, `/api/canary/reset`, `/api/skin/wake`), PR #6 Hardened `fetch+blob`,
@@ -197,7 +197,7 @@ function decodePngRgba(pngBuf) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function main() {
-  console.log('=== agy-wallpaper-prism v2.4.1 Full Verification Harness ===');
+  console.log('=== agy-wallpaper-prism v2.4.2 Full Verification Harness ===');
   fs.mkdirSync(SCRATCH_ROOT, { recursive: true });
   fs.mkdirSync(DEFAULT_ARTIFACT_DIR, { recursive: true });
   const fixturesDir = path.join(SCRATCH_ROOT, 'fixtures');
@@ -206,9 +206,9 @@ async function main() {
   // =========================================================================
   // SUITE 1: Manifest, Bundle, Zero-Enable CDP Audit, Zero-PII & Byte Sync
   // =========================================================================
-  console.log('\n--- Suite 1: Manifest (v2.4.1), Zero-Enable CDP Audit, Zero-PII & Sync Checks ---');
+  console.log('\n--- Suite 1: Manifest (v2.4.2), Zero-Enable CDP Audit, Zero-PII & Sync Checks ---');
 
-  await check('plugin.json, package.json & 8-point v2.4.1 version anchors + GitHub repository metadata', '@gentle-skin-architect', () => {
+  await check('plugin.json, package.json & 8-point v2.4.2 version anchors + GitHub repository metadata', '@gentle-skin-architect', () => {
     const pPath = path.join(REPO_ROOT, 'plugin.json');
     const pkgPath = path.join(REPO_ROOT, 'package.json');
     const readmePath = path.join(REPO_ROOT, 'README.md');
@@ -229,14 +229,14 @@ async function main() {
     const badKeys = Object.keys(raw).filter((k) => !ALLOWED_PLUGIN_JSON_KEYS.has(k));
     assert.deepEqual(badKeys, [], `Forbidden keys in plugin.json: ${badKeys.join(', ')}`);
     assert.equal(raw.name, 'agy-wallpaper-prism');
-    assert.equal(raw.version, '2.4.1', `Expected plugin.json version 2.4.1, got ${raw.version}`);
-    assert.equal(pkg.version, '2.4.1', `Expected package.json version 2.4.1, got ${pkg.version}`);
-    assert.match(readme, /\*\*Version\*\*:\s*`2\.4\.1`/, 'Expected README.md **Version**: `2.4.1`');
-    assert.match(schemaSrc, /export const PLUGIN_VERSION\s*=\s*'2\.4\.1'/, 'Expected schema.mjs PLUGIN_VERSION = 2.4.1');
-    assert.match(schemaSrc, /skinVersion:\s*'2\.4\.1'/, 'Expected schema.mjs PRISM_DOM.skinVersion = 2.4.1');
-    assert.match(wallInjectSrc, /var VERSION\s*=\s*'2\.4\.1'/, 'Expected wallpaper-inject.js VERSION = 2.4.1');
-    assert.match(panelInjectSrc, /var VERSION\s*=\s*'2\.4\.1'/, 'Expected panel-inject.js VERSION = 2.4.1');
-    assert.match(inspectorInjectSrc, /var VERSION\s*=\s*'2\.4\.1'/, 'Expected inspector-inject.js VERSION = 2.4.1');
+    assert.equal(raw.version, '2.4.2', `Expected plugin.json version 2.4.2, got ${raw.version}`);
+    assert.equal(pkg.version, '2.4.2', `Expected package.json version 2.4.2, got ${pkg.version}`);
+    assert.match(readme, /\*\*Version\*\*:\s*`2\.4\.2`/, 'Expected README.md **Version**: `2.4.2`');
+    assert.match(schemaSrc, /export const PLUGIN_VERSION\s*=\s*'2\.4\.2'/, 'Expected schema.mjs PLUGIN_VERSION = 2.4.2');
+    assert.match(schemaSrc, /skinVersion:\s*'2\.4\.2'/, 'Expected schema.mjs PRISM_DOM.skinVersion = 2.4.2');
+    assert.match(wallInjectSrc, /var VERSION\s*=\s*'2\.4\.2'/, 'Expected wallpaper-inject.js VERSION = 2.4.2');
+    assert.match(panelInjectSrc, /var VERSION\s*=\s*'2\.4\.2'/, 'Expected panel-inject.js VERSION = 2.4.2');
+    assert.match(inspectorInjectSrc, /var VERSION\s*=\s*'2\.4\.2'/, 'Expected inspector-inject.js VERSION = 2.4.2');
     assert.equal(raw.logo, 'assets/logo.svg');
     const repoUrl = typeof raw.repository === 'object' ? raw.repository?.url : raw.repository;
     assert.ok(
@@ -298,7 +298,7 @@ async function main() {
     assert.ok(md.includes('sidecar://agy-wallpaper-prism/prism_studio/'), 'Missing sidecar:// pill link');
     assert.ok(md.includes('customization://agy-wallpaper-prism'), 'Missing customization:// link');
     assert.ok(!md.includes('plugin://') && !md.includes('plugins://'), 'Dead plugin:// scheme found in SKILL.md');
-    assert.ok(md.includes('2.4.1'), 'Expected 2.4.1 version marker in SKILL.md');
+    assert.ok(md.includes('2.4.2'), 'Expected 2.4.2 version marker in SKILL.md');
     return `logo=${svg.length}B, SKILL.md valid`;
   });
 
@@ -332,12 +332,12 @@ async function main() {
     assert.ok(html.includes('prism-update-card'), 'Bundled index.html missing #prism-update-card');
     assert.ok(html.includes('mini-blur-veil'), 'Bundled index.html missing .mini-blur-veil');
     assert.ok(html.includes('class="agy-prism-root"'), 'Bundled index.html missing Req #6 #app.agy-prism-root guard');
-    assert.ok(html.includes('prism-region-group'), 'Bundled index.html missing v2.4.1 .prism-region-group 12-region accordions');
+    assert.ok(html.includes('prism-region-group'), 'Bundled index.html missing v2.4.2 .prism-region-group 12-region accordions');
     assert.ok(html.includes('toggle-preview-live'), 'Bundled index.html missing v2.2.0 toggle-preview-live static-first action');
     assert.ok(html.includes('agy-prism-visual-editor'), 'Bundled index.html missing v2.2.0 .agy-prism-visual-editor');
-    assert.ok(html.includes('2.4.1'), 'Bundled index.html missing inlined v2.4.1 version marker');
+    assert.ok(html.includes('2.4.2'), 'Bundled index.html missing inlined v2.4.2 version marker');
     assert.equal(html.includes('\r'), false, 'Bundled index.html must be pure LF (0 CR/CRLF)');
-    return `${Math.round(html.length / 1024)} KB inlined v2.4.1 pure-LF bundle`;
+    return `${Math.round(html.length / 1024)} KB inlined v2.4.2 pure-LF bundle`;
   });
 
   await check('Syntax check (`node --check`) across all JS/MJS entrypoints & test modules', '@resilience-designer', () => {
@@ -4735,13 +4735,13 @@ async function main() {
     );
 
     // 1) SemVer unit checks (`isNewerVersion(candidate, current)`)
-    assert.equal(compareSemver('2.4.1', '2.3.0'), 1);
-    assert.equal(compareSemver('v2.4.1', '2.4.1'), 0);
-    assert.equal(compareSemver('2.4.1-beta.1', '2.4.1'), -1);
-    assert.equal(compareSemver('2.4.1+build.42', '2.4.1'), 0);
-    assert.equal(isNewerVersion('2.4.1', '2.3.0'), true);
-    assert.equal(isNewerVersion('2.3.0', '2.4.1'), false);
-    assert.equal(isNewerVersion('2.4.1-rc.1', '2.4.1'), false);
+    assert.equal(compareSemver('2.4.2', '2.3.0'), 1);
+    assert.equal(compareSemver('v2.4.2', '2.4.2'), 0);
+    assert.equal(compareSemver('2.4.2-beta.1', '2.4.2'), -1);
+    assert.equal(compareSemver('2.4.2+build.42', '2.4.2'), 0);
+    assert.equal(isNewerVersion('2.4.2', '2.3.0'), true);
+    assert.equal(isNewerVersion('2.3.0', '2.4.2'), false);
+    assert.equal(isNewerVersion('2.4.2-rc.1', '2.4.2'), false);
     assert.equal(parseSemver('not-a-version'), null);
 
     // 2) `tar-safe.mjs` hostile archive rejection (Zip-Slip, absolute, symlink, hardlink, Windows reserved, case collision)
@@ -4809,7 +4809,7 @@ async function main() {
 
     const healthzRes = await invokeServerInMemory(studio.server, { method: 'GET', url: '/api/healthz', headers: { Host: '127.0.0.1:53040' } });
     assert.equal(healthzRes.status, 200);
-    assert.equal(healthzRes.json().version, '2.4.1');
+    assert.equal(healthzRes.json().version, '2.4.2');
     assert.notEqual(healthzRes.headers['access-control-allow-origin'], '*', '/api/healthz must NOT emit wildcard CORS');
 
     const badOriginApply = await invokeServerInMemory(studio.server, {
@@ -4845,11 +4845,11 @@ async function main() {
     assert.equal(gitCheckoutApply.status, 409, `POST /api/update/apply in .git checkout expected 409, got ${gitCheckoutApply.status}`);
     assert.equal(gitCheckoutApply.json().code, 'ERR_GIT_DEV_CHECKOUT');
 
-    // 4) Build deterministic v2.4.1 release tarball (all real runtime files) & test (a) Offline fail-safe, (b) Temp-plugin-dir swap, (c) Mid-sync rollback!
+    // 4) Build deterministic v2.4.2 release tarball (all real runtime files) & test (a) Offline fail-safe, (b) Temp-plugin-dir swap, (c) Mid-sync rollback!
     const pkg240Map = collectDirectoryFilesMap(REPO_ROOT);
     const mockTarGz = createDeterministicTarGz(pkg240Map);
     const mockSha256 = createHash('sha256').update(mockTarGz).digest('hex');
-    const mockShaText = `${mockSha256}  agy-wallpaper-prism-v2.4.1.tar.gz\n`;
+    const mockShaText = `${mockSha256}  agy-wallpaper-prism-v2.4.2.tar.gz\n`;
 
     const makeMockGhFetch = ({ offline = false } = {}) => async (url) => {
       const u = String(url || '');
@@ -4865,19 +4865,19 @@ async function main() {
           headers: new Map([['content-type', 'application/json']]),
           async json() {
             return {
-              tag_name: 'v2.4.1',
-              html_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/tag/v2.4.1',
-              body: 'Release v2.4.1 mock notes',
-              published_at: '2026-11-27T00:00:00Z',
+              tag_name: 'v2.4.2',
+              html_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/tag/v2.4.2',
+              body: 'Release v2.4.2 mock notes',
+              published_at: '2026-12-04T00:00:00Z',
               assets: [
                 {
-                  name: 'agy-wallpaper-prism-v2.4.1.tar.gz',
-                  browser_download_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/download/v2.4.1/agy-wallpaper-prism-v2.4.1.tar.gz',
+                  name: 'agy-wallpaper-prism-v2.4.2.tar.gz',
+                  browser_download_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/download/v2.4.2/agy-wallpaper-prism-v2.4.2.tar.gz',
                   size: mockTarGz.length,
                 },
                 {
-                  name: 'agy-wallpaper-prism-v2.4.1.tar.gz.sha256',
-                  browser_download_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/download/v2.4.1/agy-wallpaper-prism-v2.4.1.tar.gz.sha256',
+                  name: 'agy-wallpaper-prism-v2.4.2.tar.gz.sha256',
+                  browser_download_url: 'https://github.com/azwosile/agy-wallpaper-prism/releases/download/v2.4.2/agy-wallpaper-prism-v2.4.2.tar.gz.sha256',
                   size: Buffer.byteLength(mockShaText, 'utf8'),
                 },
               ],
@@ -4959,23 +4959,23 @@ async function main() {
       assert.notEqual(stResp.headers['access-control-allow-origin'], '*', '/api/update/status must NOT emit wildcard CORS');
       const stJson = stResp.json();
       assert.equal(stJson.hasUpdate, true, `Expected mock GitHub release hasUpdate=true, got ${JSON.stringify(stJson)}`);
-      assert.equal(stJson.latestVersion, '2.4.1');
+      assert.equal(stJson.latestVersion, '2.4.2');
       assert.equal(stJson.canAutoUpdate, true);
 
       const applyResp = await invokeServerInMemory(updSrv.server, {
         method: 'POST',
         url: '/api/update/apply',
         headers: { Host: '127.0.0.1:53040', 'X-Sidecar-Token': UPD_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targetVersion: '2.4.1' }),
+        body: JSON.stringify({ targetVersion: '2.4.2' }),
       });
       assert.equal(applyResp.status, 200, `Mock /api/update/apply expected 200, got ${applyResp.status}: ${applyResp.text()}`);
       const applyJson = applyResp.json();
       assert.equal(applyJson.ok, true);
-      assert.equal(applyJson.toVersion, '2.4.1');
-      assert.equal(JSON.parse(fs.readFileSync(path.join(swapPluginDir, 'plugin.json'), 'utf8')).version, '2.4.1');
+      assert.equal(applyJson.toVersion, '2.4.2');
+      assert.equal(JSON.parse(fs.readFileSync(path.join(swapPluginDir, 'plugin.json'), 'utf8')).version, '2.4.2');
       assert.equal(fs.readFileSync(path.join(swapPluginDir, '.prism-install-id'), 'utf8'), 'keep-this-install-id-12345\n', '.prism-install-id was NOT preserved across update swap!');
-      assert.ok(fs.existsSync(path.join(swapPluginDir, 'src', 'engine', 'updater.mjs')), 'New v2.4.1 file missing after swap');
-      assert.ok(fs.existsSync(path.join(swapPluginDir, 'src', 'host', 'inspector-inject.js')), 'New v2.4.1 inspector-inject.js missing after swap');
+      assert.ok(fs.existsSync(path.join(swapPluginDir, 'src', 'engine', 'updater.mjs')), 'New v2.4.2 file missing after swap');
+      assert.ok(fs.existsSync(path.join(swapPluginDir, 'src', 'host', 'inspector-inject.js')), 'New v2.4.2 inspector-inject.js missing after swap');
     } finally {
       await updSrv.close().catch(() => {});
     }
@@ -5005,7 +5005,7 @@ async function main() {
       },
     });
     await assert.rejects(
-      () => rbUpdater.applyUpdate({ targetVersion: '2.4.1' }),
+      () => rbUpdater.applyUpdate({ targetVersion: '2.4.2' }),
       (err) => err && (err.code === 'ENOSPC' || String(err.message || '').includes('Simulated disk full')),
       'Mid-sync ENOSPC failure must reject after synchronous rollback',
     );
@@ -5013,7 +5013,7 @@ async function main() {
     assert.equal(JSON.parse(fs.readFileSync(path.join(rbPluginDir, 'plugin.json'), 'utf8')).version, '2.1.0', 'Rollback did not restore original plugin.json 2.1.0!');
     assert.equal(fs.readFileSync(path.join(rbPluginDir, '.prism-install-id'), 'utf8'), 'keep-this-install-id-12345\n', 'Rollback did not preserve .prism-install-id!');
 
-    return `SemVer + ${hostileCases.length} hostile tar rejections + Host 403 + Origin 403/Token 401/CT 415/Git 409 + offline fail-safe + swap (2.1.0->2.4.1) & ENOSPC rollback verified`;
+    return `SemVer + ${hostileCases.length} hostile tar rejections + Host 403 + Origin 403/Token 401/CT 415/Git 409 + offline fail-safe + swap (2.1.0->2.4.2) & ENOSPC rollback verified`;
   });
 
   await check('Req #7: `scripts/pack-release.mjs` 3-Artifact Release Bundle (`.tar.gz` + `.sha256` + `.zip`) & `dist/` Gitignore', '@exec-build-release / @exec-tests', async () => {
@@ -5026,8 +5026,8 @@ async function main() {
 
     const scratchDist = path.join(SCRATCH_ROOT, 'dist-verify');
     const pack = await packReleaseBundle({ sourceRoot: REPO_ROOT, outDir: scratchDist, skipBuild: true });
-    assert.equal(pack.version, '2.4.1');
-    assert.equal(pack.tag, 'v2.4.1');
+    assert.equal(pack.version, '2.4.2');
+    assert.equal(pack.tag, 'v2.4.2');
     assert.ok(fs.existsSync(pack.tarPath), 'Missing .tar.gz release artifact');
     assert.ok(fs.existsSync(pack.shaPath), 'Missing .tar.gz.sha256 release artifact');
     assert.ok(fs.existsSync(pack.zipPath), 'Missing .zip release artifact');
@@ -5042,11 +5042,11 @@ async function main() {
     assert.equal(zipBuf.readUInt32LE(0), 0x04034b50, 'ZIP missing PK\\x03\\x04 Local File Header magic');
     assert.ok(zipBuf.includes(Buffer.from([0x50, 0x4b, 0x05, 0x06])), 'ZIP missing PK\\x05\\x06 EOCD signature');
 
-    validateTarGzArchive(tarBuf, { expectedVersion: '2.4.1' });
+    validateTarGzArchive(tarBuf, { expectedVersion: '2.4.2' });
     const extractDir = path.join(SCRATCH_ROOT, 'dist-extract');
     extractSafeTarGz({ tarGzBuffer: tarBuf, destDir: extractDir });
     const staged = validateStagedPlugin({ stageDir: extractDir, currentVersion: '2.3.0', requireNewerVersion: true });
-    assert.equal(staged.version, '2.4.1');
+    assert.equal(staged.version, '2.4.2');
     assert.ok(staged.requiredFiles.includes('src/host/inspector-inject.js'), 'tar-safe REQUIRED_RUNTIME_FILES missing src/host/inspector-inject.js');
     assert.ok(fs.existsSync(path.join(extractDir, 'src', 'host', 'inspector-inject.js')), 'Extracted bundle missing src/host/inspector-inject.js');
 
@@ -8171,10 +8171,18 @@ async function main() {
           `Expected dynamic GET /host/<token>/panel.js after Ctrl+Alt+W (seen: ${hubRequestedPaths.join(', ')})`,
         );
 
-        // PR #3 Popover `本地`/`Local` Chip + `90`-Step `Load More` Pagination + `data-ag-no-i18n="1"` E2E
+        // PR #3 Popover `本地`/`Local` Chip + `90`-Step `Load More` Pagination + `data-ag-no-i18n="1"` + v2.4.2 `.agy-composer-footer` On-Screen Pill E2E
         const popPaginationCheck = await hubPage.evaluate(`(() => {
           const pop = document.getElementById('agy-prism-popover');
           const pill = document.getElementById('agy-prism-pill');
+          const pillRect = pill ? pill.getBoundingClientRect() : null;
+          const pillInFooter = Boolean(pill && pill.closest('.agy-composer-footer'));
+          const pillInProbe = Boolean(pill && pill.closest('#ide-workbench-probe'));
+          const pillOnScreen = Boolean(
+            pillRect && pillRect.width > 0 && pillRect.height > 0 &&
+            pillRect.left >= 0 && pillRect.top >= 0 &&
+            pillRect.right <= window.innerWidth && pillRect.bottom <= window.innerHeight,
+          );
           const noI18nOk = Boolean(
             pop && pop.getAttribute('data-ag-no-i18n') === '1' && pill && pill.getAttribute('data-ag-no-i18n') === '1',
           );
@@ -8205,9 +8213,12 @@ async function main() {
           if (localChip) localChip.click(); // toggle off local filter
           if (tabs[1]) tabs[1].click(); // restore optics tab for Screenshot (a)
 
-          return { noI18nOk, initialShown, hadLoadMore, afterLoadMore, loadMoreGone, hasLocalChip: Boolean(localChip), localShown };
+          return { noI18nOk, pillInFooter, pillInProbe, pillOnScreen, pillLeft: pillRect ? pillRect.left : null, initialShown, hadLoadMore, afterLoadMore, loadMoreGone, hasLocalChip: Boolean(localChip), localShown };
         })()`);
         assert.equal(popPaginationCheck.noI18nOk, true, '#agy-prism-popover or #agy-prism-pill missing data-ag-no-i18n="1"');
+        assert.equal(popPaginationCheck.pillInFooter, true, 'Loaded panel.js #agy-prism-pill must stay inside .agy-composer-footer');
+        assert.equal(popPaginationCheck.pillInProbe, false, 'Loaded panel.js #agy-prism-pill leaked into offscreen #ide-workbench-probe!');
+        assert.equal(popPaginationCheck.pillOnScreen, true, `Loaded panel.js #agy-prism-pill must have visible on-screen rect (left=${popPaginationCheck.pillLeft})`);
         assert.equal(popPaginationCheck.initialShown, 90, `Expected initial page size 90, got ${popPaginationCheck.initialShown}`);
         assert.equal(popPaginationCheck.hadLoadMore, true, 'Missing [data-testid="prism-load-more"] button for >90 items');
         assert.equal(popPaginationCheck.afterLoadMore, 125, `Expected all 125 items after Load More, got ${popPaginationCheck.afterLoadMore}`);
@@ -9449,11 +9460,14 @@ async function main() {
         const popBeforeReEnable = await hubPage.evaluate(`(() => {
           const btn = document.querySelector('[data-testid="prism-power-toggle"]');
           const pill = document.getElementById('agy-prism-pill');
+          const r = pill ? pill.getBoundingClientRect() : null;
           return {
             hasPowerBtn: Boolean(btn),
             role: btn ? btn.getAttribute('role') : null,
             ariaChecked: btn ? btn.getAttribute('aria-checked') : null,
             hasPill: Boolean(pill),
+            pillInFooter: Boolean(pill && pill.closest('.agy-composer-footer')),
+            pillOnScreen: Boolean(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0),
             pillSkinEnabled: pill ? pill.getAttribute('data-skin-enabled') : null,
           };
         })()`);
@@ -9461,6 +9475,8 @@ async function main() {
         assert.equal(popBeforeReEnable.role, 'switch');
         assert.equal(popBeforeReEnable.ariaChecked, 'false', 'Expected popover power toggle aria-checked="false" while disabled');
         assert.equal(popBeforeReEnable.hasPill, true, 'Upgraded #agy-prism-pill missing after opening Ctrl+Alt+W while disabled');
+        assert.equal(popBeforeReEnable.pillInFooter, true, 'Upgraded #agy-prism-pill must remain in .agy-composer-footer while disabled');
+        assert.equal(popBeforeReEnable.pillOnScreen, true, 'Upgraded #agy-prism-pill must stay visible on-screen while disabled');
         assert.equal(popBeforeReEnable.pillSkinEnabled, 'false');
 
         // Click `[data-testid="prism-power-toggle"]` to 1-click RE-ENABLE!
@@ -9471,10 +9487,13 @@ async function main() {
           hubAfterReEnable = await hubPage.evaluate(`(() => {
             const btn = document.querySelector('[data-testid="prism-power-toggle"]');
             const pill = document.getElementById('agy-prism-pill');
+            const r = pill ? pill.getBoundingClientRect() : null;
             return {
               wallAttr: document.documentElement.getAttribute('data-agy-prism-wallpaper'),
               ariaChecked: btn ? btn.getAttribute('aria-checked') : null,
               pillSkinEnabled: pill ? pill.getAttribute('data-skin-enabled') : null,
+              pillInFooter: Boolean(pill && pill.closest('.agy-composer-footer')),
+              pillOnScreen: Boolean(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0),
               stageReqs: performance.getEntriesByType('resource').filter(r => r.name.includes('/stage.js')).length,
             };
           })()`);
@@ -9484,6 +9503,8 @@ async function main() {
         assert.equal(hubAfterReEnable.wallAttr, 'ready', 'Clicking [data-testid="prism-power-toggle"] did not restore data-agy-prism-wallpaper="ready"');
         assert.equal(hubAfterReEnable.ariaChecked, 'true');
         assert.equal(hubAfterReEnable.pillSkinEnabled, 'true');
+        assert.equal(hubAfterReEnable.pillInFooter, true, 'Re-enabled #agy-prism-pill must remain in .agy-composer-footer');
+        assert.equal(hubAfterReEnable.pillOnScreen, true, 'Re-enabled #agy-prism-pill must stay visible on-screen');
         assert.equal(hubAfterReEnable.stageReqs, stageReqsBeforeToggle, `Re-enabling after soft-disable triggered +${hubAfterReEnable.stageReqs - stageReqsBeforeToggle} extra /stage.js fetch(es)!`);
         assert.equal((await engine.getConfig()).skinEnabled, true, 'Popover power toggle did not persist skinEnabled=true');
 
@@ -9507,9 +9528,12 @@ async function main() {
           loadedPanelOff = await hubPage.evaluate(`(() => {
             const btn = document.querySelector('[data-testid="prism-power-toggle"]');
             const pill = document.getElementById('agy-prism-pill');
+            const r = pill ? pill.getBoundingClientRect() : null;
             return {
               wallAttr: document.documentElement.getAttribute('data-agy-prism-wallpaper'),
               hasPill: Boolean(pill),
+              pillInFooter: Boolean(pill && pill.closest('.agy-composer-footer')),
+              pillOnScreen: Boolean(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0),
               pillSkinEnabled: pill ? pill.getAttribute('data-skin-enabled') : null,
               powerAriaChecked: btn ? btn.getAttribute('aria-checked') : null,
             };
@@ -9519,6 +9543,8 @@ async function main() {
         }
         assert.equal(loadedPanelOff.wallAttr, null);
         assert.equal(loadedPanelOff.hasPill, true, 'Full panel #agy-prism-pill must survive normal disable');
+        assert.equal(loadedPanelOff.pillInFooter, true, 'Full panel #agy-prism-pill must stay inside .agy-composer-footer after normal disable');
+        assert.equal(loadedPanelOff.pillOnScreen, true, 'Full panel #agy-prism-pill must remain on-screen after normal disable');
         assert.equal(loadedPanelOff.pillSkinEnabled, 'false');
         assert.equal(loadedPanelOff.powerAriaChecked, 'false', 'Open popover power toggle did not sync to aria-checked="false" via SSE');
 
@@ -9527,9 +9553,15 @@ async function main() {
         let reOnFromStudio = false;
         const reOnDeadline = Date.now() + 4500;
         while (Date.now() < reOnDeadline) {
-          reOnFromStudio = await hubPage.evaluate(
-            `document.documentElement.getAttribute('data-agy-prism-wallpaper') === 'ready' && document.getElementById('agy-prism-pill')?.getAttribute('data-skin-enabled') === 'true'`,
-          );
+          reOnFromStudio = await hubPage.evaluate(`(() => {
+            const pill = document.querySelector('.agy-composer-footer #agy-prism-pill');
+            const r = pill ? pill.getBoundingClientRect() : null;
+            return Boolean(
+              document.documentElement.getAttribute('data-agy-prism-wallpaper') === 'ready' &&
+              pill && pill.getAttribute('data-skin-enabled') === 'true' &&
+              r && r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0
+            );
+          })()`);
           if (reOnFromStudio) break;
           await sleep(80);
         }
@@ -11194,7 +11226,7 @@ async function main() {
       };
 
       compiledInspector.runInContext(vmCtx);
-      assert.equal(vmWin.__agyPrismInspector.version, '2.4.1');
+      assert.equal(vmWin.__agyPrismInspector.version, '2.4.2');
       assert.equal(vmWin.__agyPrismInspector.active(), true);
       assert.equal(vmHtml.getAttribute('data-agy-prism-inspector'), 'picking');
       assert.equal(vmBodyMutations, 0, `#15 CN l10n violated: inspector mutated <body> ${vmBodyMutations} times!`);
@@ -13625,6 +13657,565 @@ async function main() {
       }
 
       return 'Static buildStaticCssSheet Obsidian Prism coexistence (before+after order, obsidian/warm/host, crisp, browser-hole, composer=off, smooth-caret) verified';
+    });
+
+    await check('S3-13: `v2.4.2` Loaded `panel-inject.js` `#agy-prism-pill` Remount, Multi-Pane Following, Non-Main/Offscreen Filtering, Zero-Viewport, Cached Footer Orb, Streaming Zero-Layout & Home Zero-Churn E2E', '@exec-v24-tests', async () => {
+      const panelInjectSrc = fs.readFileSync(path.join(REPO_ROOT, 'src', 'host', 'panel-inject.js'), 'utf8');
+      const hubPillPage = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+      const multiPanePage = await browser.openPage({ url: `${HUB_MOCK_ORIGIN}/hub`, requestHandler: universalHttpRouter });
+
+      try {
+        // 1) Real `mock-hub-template.mjs` lazy-stub -> `/host/<cap>/panel.js` handoff:
+        //    `.agy-composer-footer` has <span>/<button> children (NO <div>) + offscreen `#ide-workbench-probe` (`left:-9999px`)!
+        await hubPillPage.evaluate(
+          buildHostMicroBootstrap({
+            hostOrigin: studio.origin,
+            capToken: studio.hostCapToken,
+            triggerMode: 'both',
+            startupMode: 'gentle-auto',
+            skinEnabled: true,
+          }),
+        );
+        const dlReady = Date.now() + 3500;
+        while (Date.now() < dlReady) {
+          if (await hubPillPage.evaluate(`Boolean(document.querySelector('.agy-composer-footer #agy-prism-pill[data-prism-lazy-stub="1"]'))`)) break;
+          await sleep(40);
+        }
+        assert.equal(
+          await hubPillPage.evaluate(`Boolean(document.querySelector('.agy-composer-footer #agy-prism-pill[data-prism-lazy-stub="1"]'))`),
+          true,
+          'S3-13: pre-panel lazy stub did not mount in .agy-composer-footer',
+        );
+
+        // Summon full `/host/<cap>/panel.js` via Ctrl+Alt+W
+        await hubPillPage.pressKey({ key: 'w', code: 'KeyW', windowsVirtualKeyCode: 87, modifiers: 3 });
+        const dlPanel = Date.now() + 3500;
+        while (Date.now() < dlPanel) {
+          if (await hubPillPage.evaluate(`Boolean(window.__agyPrismPanel && window.__agyPrismPanel.status().open)`)) break;
+          await sleep(40);
+        }
+        const handoff = await hubPillPage.evaluate(`(() => {
+          const pill = document.getElementById('agy-prism-pill');
+          const style = document.getElementById('agy-prism-pill-css');
+          const r = pill ? pill.getBoundingClientRect() : null;
+          return {
+            version: window.__agyPrismPanel ? window.__agyPrismPanel.version : null,
+            open: window.__agyPrismPanel ? window.__agyPrismPanel.status().open : null,
+            isLazyStub: Boolean(pill && pill.dataset && pill.dataset.prismLazyStub === '1'),
+            inFooter: Boolean(pill && pill.closest('.agy-composer-footer')),
+            inOffscreenProbe: Boolean(pill && pill.closest('#ide-workbench-probe')),
+            rect: r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height } : null,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            hasStyle: Boolean(style),
+            styleCss: style ? style.textContent : '',
+          };
+        })()`);
+        assert.equal(handoff.version, '2.4.2', `S3-13: expected panel version 2.4.2, got ${handoff.version}`);
+        assert.equal(handoff.open, true, 'S3-13: Ctrl+Alt+W did not open Quick Prism');
+        assert.equal(handoff.isLazyStub, false, 'S3-13: #agy-prism-pill stayed a lazy stub after panel.js loaded');
+        assert.equal(handoff.inFooter, true, 'S3-13: #agy-prism-pill detached from .agy-composer-footer after panel.js handoff');
+        assert.equal(handoff.inOffscreenProbe, false, 'S3-13: #agy-prism-pill migrated into offscreen #ide-workbench-probe!');
+        assert.ok(
+          handoff.rect && handoff.rect.width > 0 && handoff.rect.height > 0 && handoff.rect.left >= 0 && handoff.rect.top >= 0 && handoff.rect.right <= handoff.vw && handoff.rect.bottom <= handoff.vh,
+          `S3-13: #agy-prism-pill offscreen after panel.js handoff: ${JSON.stringify(handoff.rect)}`,
+        );
+        assert.equal(handoff.hasStyle, true, 'S3-13: missing #agy-prism-pill-css');
+        assert.ok(handoff.styleCss.includes('flex:0 0 auto;min-width:0;box-sizing:border-box;'), 'S3-13: PILL_CSS missing flex hardening');
+        assert.equal(handoff.styleCss.includes('flex-shrink:0;min-width:0'), false, 'S3-13: redundant flex-shrink:0 found in PILL_CSS');
+
+        // 2) Footer replacement remount while `ui.open === false` AND while `ui.open === true` (with 0 `els.sheet.style` moves!)
+        await hubPillPage.evaluate(`window.__agyPrismPanel.close()`);
+        const closedRemount = await hubPillPage.evaluate(`(async () => {
+          const oldFooter = document.querySelector('.agy-composer-footer');
+          const parent = oldFooter.parentNode;
+          const freshFooter = oldFooter.cloneNode(true);
+          const clonedPill = freshFooter.querySelector('#agy-prism-pill');
+          if (clonedPill) clonedPill.remove();
+          parent.replaceChild(freshFooter, oldFooter);
+          await new Promise((r) => setTimeout(r, 60));
+          const pill = document.getElementById('agy-prism-pill');
+          const rect = pill ? pill.getBoundingClientRect() : null;
+          return {
+            open: window.__agyPrismPanel.status().open,
+            restoredInNewFooter: Boolean(pill && pill.parentElement === freshFooter),
+            pillCount: document.querySelectorAll('#agy-prism-pill').length,
+            onScreen: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.left >= 0),
+          };
+        })()`);
+        assert.equal(closedRemount.open, false, 'S3-13: popover unexpectedly opened during closed remount');
+        assert.equal(closedRemount.restoredInNewFooter, true, 'S3-13: #agy-prism-pill did not restore into replaced footer while ui.open === false');
+        assert.equal(closedRemount.pillCount, 1, `S3-13: expected 1 pill after closed remount, got ${closedRemount.pillCount}`);
+        assert.equal(closedRemount.onScreen, true, 'S3-13: restored pill offscreen after closed remount');
+
+        const openRemount = await hubPillPage.evaluate(`(async () => {
+          window.__agyPrismPanel.open();
+          const sheet = document.querySelector('#agy-prism-popover .prism-sheet');
+          const before = { left: sheet.style.left, top: sheet.style.top, bottom: sheet.style.bottom, maxHeight: sheet.style.maxHeight };
+          let sheetStyleWrites = 0;
+          const mo = new MutationObserver(() => { sheetStyleWrites += 1; });
+          mo.observe(sheet, { attributes: true, attributeFilter: ['style'] });
+          try {
+            const oldFooter = document.querySelector('.agy-composer-footer');
+            const parent = oldFooter.parentNode;
+            const freshFooter = oldFooter.cloneNode(true);
+            const clonedPill = freshFooter.querySelector('#agy-prism-pill');
+            if (clonedPill) clonedPill.remove();
+            parent.replaceChild(freshFooter, oldFooter);
+            await new Promise((r) => setTimeout(r, 60));
+            const pill = document.getElementById('agy-prism-pill');
+            const after = { left: sheet.style.left, top: sheet.style.top, bottom: sheet.style.bottom, maxHeight: sheet.style.maxHeight };
+            return {
+              open: window.__agyPrismPanel.status().open,
+              restoredInNewFooter: Boolean(pill && pill.parentElement === freshFooter),
+              sheetStyleWrites,
+              sheetUnmoved: JSON.stringify(before) === JSON.stringify(after),
+            };
+          } finally {
+            mo.disconnect();
+            window.__agyPrismPanel.close();
+          }
+        })()`);
+        assert.equal(openRemount.open, true, 'S3-13: ui.open did not stay true during open footer remount');
+        assert.equal(openRemount.restoredInNewFooter, true, 'S3-13: #agy-prism-pill did not restore into replaced footer while ui.open === true');
+        assert.equal(openRemount.sheetStyleWrites, 0, `S3-13: open popover sheet style mutated ${openRemount.sheetStyleWrites} times during pill remount!`);
+        assert.equal(openRemount.sheetUnmoved, true, 'S3-13: open popover sheet moved during footer remount');
+
+        // 3) `#agy-prism-pill-css` removal from `<head>` triggers recovery
+        const cssRecovered = await hubPillPage.evaluate(`(async () => {
+          const st = document.getElementById('agy-prism-pill-css');
+          if (st) st.remove();
+          await new Promise((r) => setTimeout(r, 60));
+          const restored = document.getElementById('agy-prism-pill-css');
+          return Boolean(restored && restored.textContent.includes('flex:0 0 auto;'));
+        })()`);
+        assert.equal(cssRecovered, true, 'S3-13: #agy-prism-pill-css did not self-heal after removal from <head>');
+
+        // 4) Streaming DOM chunk stress test (120 async unrelated `<span>` chunks inside conversation-view markdown prose -> 0 `getBoundingClientRect()` reads!)
+        const streamStats = await hubPillPage.evaluate(`(async () => {
+          const conv = document.querySelector('[data-testid="conversation-view"]');
+          const prose = document.createElement('div');
+          prose.className = 'streaming-prose-probe';
+          conv.appendChild(prose);
+          await new Promise((r) => setTimeout(r, 40));
+
+          let rectCalls = 0;
+          const origRect = Element.prototype.getBoundingClientRect;
+          Element.prototype.getBoundingClientRect = function () {
+            rectCalls += 1;
+            return origRect.call(this);
+          };
+          try {
+            for (let i = 0; i < 120; i += 1) {
+              const sp = document.createElement('span');
+              sp.textContent = 'tok' + i + ' ';
+              prose.appendChild(sp);
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            await new Promise((r) => setTimeout(r, 40));
+            return { rectCalls, pillStillInFooter: Boolean(document.querySelector('.agy-composer-footer #agy-prism-pill')) };
+          } finally {
+            Element.prototype.getBoundingClientRect = origRect;
+            prose.remove();
+          }
+        })()`);
+        assert.equal(streamStats.rectCalls, 0, `S3-13: streaming 120 async prose chunks triggered ${streamStats.rectCalls} forced getBoundingClientRect() layout reads (expected 0)!`);
+        assert.equal(streamStats.pillStillInFooter, true, 'S3-13: pill lost during streaming stress test');
+
+        // 5) Zero-viewport (`0x0`) guard does NOT destroy or relocate `#agy-prism-pill`
+        const zeroVp = await hubPillPage.evaluate(`(async () => {
+          const origW = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+          const origH = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+          const footer = document.querySelector('.agy-composer-footer');
+          Object.defineProperty(window, 'innerWidth', { value: 0, configurable: true });
+          Object.defineProperty(window, 'innerHeight', { value: 0, configurable: true });
+          try {
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            const dummy = document.createElement('span');
+            footer.appendChild(dummy);
+            dummy.remove();
+            await new Promise((r) => setTimeout(r, 60));
+            const pill = document.getElementById('agy-prism-pill');
+            return {
+              pillPresent: Boolean(pill),
+              sameFooter: Boolean(pill && pill.parentElement === footer),
+              inProbe: Boolean(pill && pill.closest('#ide-workbench-probe')),
+            };
+          } finally {
+            if (origW) Object.defineProperty(window, 'innerWidth', origW);
+            if (origH) Object.defineProperty(window, 'innerHeight', origH);
+          }
+        })()`);
+        assert.equal(zeroVp.pillPresent, true, 'S3-13: zero-viewport (0x0) destroyed #agy-prism-pill!');
+        assert.equal(zeroVp.sameFooter, true, 'S3-13: zero-viewport (0x0) relocated #agy-prism-pill out of .agy-composer-footer!');
+        assert.equal(zeroVp.inProbe, false, 'S3-13: zero-viewport (0x0) moved #agy-prism-pill into #ide-workbench-probe!');
+
+        // 6) Cached detached footer (still containing `#agy-prism-pill`) re-appended under `triggerMode === 'pill'` hides fallback `els.orb`
+        const cachedFooterCheck = await hubPillPage.evaluate(`(async () => {
+          window.__agyPrismPanel.syncState({ config: { triggerMode: 'pill' } });
+          await new Promise((r) => setTimeout(r, 40));
+          const orb = document.querySelector('#agy-prism-popover .prism-corner-orb');
+          const footer = document.querySelector('.agy-composer-footer');
+          const parent = footer.parentNode;
+          const orbHiddenInit = orb.hidden;
+
+          // Detach footer while keeping #agy-prism-pill inside the cached detached node
+          footer.remove();
+          await new Promise((r) => setTimeout(r, 60));
+          const orbHiddenDetached = orb.hidden;
+          const styleWhileDetached = Boolean(document.getElementById('agy-prism-pill-css'));
+
+          // Subcase A: normal re-append of cached footer
+          parent.appendChild(footer);
+          await new Promise((r) => setTimeout(r, 60));
+          const orbHiddenReattachedA = orb.hidden;
+          const styleReattachedA = Boolean(document.getElementById('agy-prism-pill-css'));
+
+          // Subcase B: detach, manually pre-insert #agy-prism-pill-css, then re-append cached footer (tests orb-hidden staleness branch directly!)
+          footer.remove();
+          await new Promise((r) => setTimeout(r, 60));
+          const orbHiddenDetachedB = orb.hidden;
+          const fakeSt = document.createElement('style');
+          fakeSt.id = 'agy-prism-pill-css';
+          document.head.appendChild(fakeSt);
+          parent.appendChild(footer);
+          await new Promise((r) => setTimeout(r, 60));
+          const orbHiddenReattachedB = orb.hidden;
+
+          return {
+            orbHiddenInit,
+            orbHiddenDetached,
+            styleWhileDetached,
+            orbHiddenReattachedA,
+            styleReattachedA,
+            orbHiddenDetachedB,
+            orbHiddenReattachedB,
+            pillBackInFooter: Boolean(document.getElementById('agy-prism-pill')?.parentElement === footer),
+          };
+        })()`);
+        assert.equal(cachedFooterCheck.orbHiddenInit, true, 'S3-13: triggerMode=pill should hide corner orb when pill is mounted');
+        assert.equal(cachedFooterCheck.orbHiddenDetached, false, 'S3-13: triggerMode=pill did not show fallback corner orb when footer detached');
+        assert.equal(cachedFooterCheck.styleWhileDetached, false, 'S3-13: #agy-prism-pill-css remained orphaned while footer detached');
+        assert.equal(cachedFooterCheck.orbHiddenReattachedA, true, 'S3-13: fallback corner orb stayed visible after cached footer re-attached (subcase A)');
+        assert.equal(cachedFooterCheck.styleReattachedA, true, 'S3-13: #agy-prism-pill-css did not restore on cached footer re-attach');
+        assert.equal(cachedFooterCheck.orbHiddenDetachedB, false, 'S3-13: fallback orb did not show on second detach');
+        assert.equal(cachedFooterCheck.orbHiddenReattachedB, true, 'S3-13: fallback corner orb stayed visible when cached footer re-attached with existing pill CSS (subcase B)');
+        assert.equal(cachedFooterCheck.pillBackInFooter, true, 'S3-13: pill not in re-attached footer');
+
+        // 6B) Antigravity / Radix modal `aria-hidden="true"` (plain & with `data-aria-hidden="true"`) on `#v234-root-theme-wrap` (`#root > div`) and `.agy-shell`
+        //     must NOT remove `#agy-prism-pill` / `#agy-prism-pill-css` and must NOT flash fallback `els.orb` under `triggerMode === 'pill'`
+        const modalAriaCheck = await hubPillPage.evaluate(`(async () => {
+          const wrap = document.getElementById('v234-root-theme-wrap');
+          const shell = document.querySelector('.agy-shell');
+          const orb = document.querySelector('#agy-prism-popover .prism-corner-orb');
+          let orbFlashes = 0;
+          const orbMo = new MutationObserver(() => {
+            if (!orb.hidden) orbFlashes += 1;
+          });
+          orbMo.observe(orb, { attributes: true, attributeFilter: ['hidden'] });
+          const snap = () => ({
+            pillInFooter: Boolean(document.querySelector('.agy-composer-footer #agy-prism-pill')),
+            hasPillCss: Boolean(document.getElementById('agy-prism-pill-css')),
+            orbHidden: orb.hidden,
+          });
+          try {
+            wrap.setAttribute('aria-hidden', 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 60));
+            const wrapPlain = snap();
+
+            wrap.setAttribute('data-aria-hidden', 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 60));
+            const wrapRadix = snap();
+
+            wrap.removeAttribute('aria-hidden');
+            wrap.removeAttribute('data-aria-hidden');
+
+            shell.setAttribute('aria-hidden', 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 60));
+            const shellPlain = snap();
+
+            shell.setAttribute('data-aria-hidden', 'true');
+            document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+            await new Promise((r) => setTimeout(r, 60));
+            const shellRadix = snap();
+
+            return { wrapPlain, wrapRadix, shellPlain, shellRadix, orbFlashes };
+          } finally {
+            orbMo.disconnect();
+            wrap.removeAttribute('aria-hidden');
+            wrap.removeAttribute('data-aria-hidden');
+            shell.removeAttribute('aria-hidden');
+            shell.removeAttribute('data-aria-hidden');
+          }
+        })()`);
+        for (const [label, st] of [
+          ['#v234-root-theme-wrap aria-hidden', modalAriaCheck.wrapPlain],
+          ['#v234-root-theme-wrap aria-hidden+data-aria-hidden', modalAriaCheck.wrapRadix],
+          ['.agy-shell aria-hidden', modalAriaCheck.shellPlain],
+          ['.agy-shell aria-hidden+data-aria-hidden', modalAriaCheck.shellRadix],
+        ]) {
+          assert.equal(st.pillInFooter, true, `S3-13: modal ${label} destroyed/detached #agy-prism-pill!`);
+          assert.equal(st.hasPillCss, true, `S3-13: modal ${label} removed #agy-prism-pill-css!`);
+          assert.equal(st.orbHidden, true, `S3-13: modal ${label} flashed fallback corner orb!`);
+        }
+        assert.equal(modalAriaCheck.orbFlashes, 0, `S3-13: modal aria-hidden flashed fallback orb ${modalAriaCheck.orbFlashes} times!`);
+
+        // 6C) Toggling `hidden` / `aria-hidden="true"` on child button/svg INSIDE `.agy-composer-footer` triggers 0 forced `getBoundingClientRect()` reads
+        const childToggleCheck = await hubPillPage.evaluate(`(async () => {
+          const btn = document.getElementById('hub-interactive-btn');
+          const svg = document.querySelector('#hub-voice-live-pill svg');
+          let rectCalls = 0;
+          const origRect = Element.prototype.getBoundingClientRect;
+          Element.prototype.getBoundingClientRect = function () {
+            rectCalls += 1;
+            return origRect.call(this);
+          };
+          try {
+            for (let i = 0; i < 10; i += 1) {
+              btn.hidden = i % 2 === 0;
+              svg.setAttribute('aria-hidden', i % 2 === 0 ? 'true' : 'false');
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            btn.hidden = false;
+            svg.removeAttribute('aria-hidden');
+            await new Promise((r) => setTimeout(r, 40));
+            return { rectCalls, pillInFooter: Boolean(document.querySelector('.agy-composer-footer #agy-prism-pill')) };
+          } finally {
+            Element.prototype.getBoundingClientRect = origRect;
+            btn.hidden = false;
+            svg.removeAttribute('aria-hidden');
+          }
+        })()`);
+        assert.equal(childToggleCheck.rectCalls, 0, `S3-13: child button/svg hidden/aria-hidden toggles inside .agy-composer-footer triggered ${childToggleCheck.rectCalls} forced getBoundingClientRect() reads (expected 0)!`);
+        assert.equal(childToggleCheck.pillInFooter, true, 'S3-13: pill lost during child footer toggle test');
+
+        // 7) `destroy()` with pending recovery microtask -> 0 exceptions and 0 resurrection
+        const destroyRace = await hubPillPage.evaluate(`(async () => {
+          const pill = document.getElementById('agy-prism-pill');
+          if (pill) pill.remove(); // schedules MutationObserver -> schedulePillRecovery() microtask
+          window.__agyPrismPanel.destroy(); // immediately destroy before microtask flushes!
+          await new Promise((r) => setTimeout(r, 60));
+          return {
+            hasPill: Boolean(document.getElementById('agy-prism-pill')),
+            hasPillCss: Boolean(document.getElementById('agy-prism-pill-css')),
+            hasPopover: Boolean(document.getElementById('agy-prism-popover')),
+            hasApi: Boolean(window.__agyPrismPanel),
+          };
+        })()`);
+        assert.equal(destroyRace.hasPill, false, 'S3-13: #agy-prism-pill resurrected after destroy()!');
+        assert.equal(destroyRace.hasPillCss, false, 'S3-13: #agy-prism-pill-css resurrected after destroy()!');
+        assert.equal(destroyRace.hasPopover, false, 'S3-13: #agy-prism-popover remained after destroy()!');
+        assert.equal(destroyRace.hasApi, false, 'S3-13: window.__agyPrismPanel remained after destroy()!');
+
+        // 8) Multi-pane (`data-pane-unfocused`, `hidden`, `aria-hidden`, `newComposer` vs `unfocusedMain`), `nonMain` & offscreen exclusion, AND Home `!slot` zero-churn on Page 2
+        const homeShellHtml = [
+          '<div id="home-shell" style="padding:16px">',
+          '  <div id="home-target" tabindex="0">Home Target</div>',
+          '  <div data-side-panel-composer style="width:260px;height:40px">',
+          '    <div data-testid="agent-input-box"><footer class="agy-composer-footer" id="nm-side" style="height:28px">Side</footer></div>',
+          '  </div>',
+          '  <div data-testid="side-question-tab-content" style="width:260px;height:40px">',
+          '    <div class="agy-composer-footer" id="nm-question" style="height:28px">Question</div>',
+          '  </div>',
+          '  <div data-testid="subagent-tab-composer" style="width:260px;height:40px">',
+          '    <div class="agy-composer-footer" id="nm-subagent" style="height:28px">Subagent</div>',
+          '  </div>',
+          '  <div data-testid="voice-dock-composer" style="width:260px;height:40px">',
+          '    <div class="agy-composer-footer" id="nm-voice" style="height:28px">Voice</div>',
+          '  </div>',
+          '  <div id="offscreen-probe" class="monaco-workbench" style="position:fixed;left:-9999px;top:0;width:400px;height:40px">',
+          '    <div class="part statusbar"><div class="right-items" id="offscreen-right" style="width:120px;height:24px"></div></div>',
+          '  </div>',
+          '  <div id="workspace-panes" style="display:flex;gap:12px;margin-top:12px"></div>',
+          '</div>',
+        ].join('\n');
+        const twoPanesHtml = [
+          '<div id="pane-a" data-pane-id="pane-a" data-pane-unfocused="true" style="width:320px;height:120px">',
+          '  <div data-testid="conversation-view" style="height:100%">',
+          '    <div class="agy-composer-footer" id="footer-a" style="height:30px">Pane A</div>',
+          '  </div>',
+          '</div>',
+          '<div id="pane-b" data-pane-id="pane-b" style="width:320px;height:120px">',
+          '  <div data-testid="conversation-view" style="height:100%">',
+          '    <div class="agy-composer-footer" id="footer-b" style="height:30px">Pane B</div>',
+          '  </div>',
+          '</div>',
+        ].join('\n');
+        const multiPaneAndHome = await multiPanePage.evaluate(`(async () => {
+          // Build clean DOM with ONLY 4 visible nonMain composers + 1 offscreen legacy statusbar probe first
+          document.body.innerHTML = ${JSON.stringify(homeShellHtml)};
+
+          // Mount panel-inject.js directly on no-main-slot page
+          (0, eval)(${JSON.stringify(panelInjectSrc)});
+          await new Promise((r) => setTimeout(r, 50));
+
+          const initialNoSlot = {
+            hasPill: Boolean(document.getElementById('agy-prism-pill')),
+            hasPillCss: Boolean(document.getElementById('agy-prism-pill-css')),
+          };
+
+          // Add 2 main conversation panes: pane-a unfocused, pane-b active
+          const host = document.getElementById('workspace-panes');
+          host.innerHTML = ${JSON.stringify(twoPanesHtml)};
+          await new Promise((r) => setTimeout(r, 60));
+          const initialActiveId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          // Flip data-pane-unfocused -> pane-a becomes active
+          const paneA = document.getElementById('pane-a');
+          const paneB = document.getElementById('pane-b');
+          paneA.removeAttribute('data-pane-unfocused');
+          paneB.setAttribute('data-pane-unfocused', 'true');
+          await new Promise((r) => setTimeout(r, 60));
+          const afterUnfocusedFlipId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          // Switch via hidden attribute -> pane-a hidden, pane-b visible
+          paneB.removeAttribute('data-pane-unfocused');
+          paneA.hidden = true;
+          await new Promise((r) => setTimeout(r, 60));
+          const afterHiddenId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          // Switch via aria-hidden="true" -> pane-a visible, pane-b aria-hidden="true"
+          paneA.hidden = false;
+          paneB.setAttribute('aria-hidden', 'true');
+          await new Promise((r) => setTimeout(r, 60));
+          const afterAriaHiddenId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          // Priority check: both conversation panes unfocused + active newComposer -> newComposer wins, then removing it falls back to unfocusedMain
+          paneB.removeAttribute('aria-hidden');
+          paneA.setAttribute('data-pane-unfocused', 'true');
+          paneB.setAttribute('data-pane-unfocused', 'true');
+          const newWrap = document.createElement('div');
+          newWrap.setAttribute('data-media-drop-scope', 'true');
+          newWrap.style.cssText = 'width:320px;height:60px';
+          newWrap.innerHTML = '<div data-testid="agent-input-box"><div class="agy-composer-footer" id="footer-new" style="height:30px">New</div></div>';
+          host.appendChild(newWrap);
+          await new Promise((r) => setTimeout(r, 60));
+          const newComposerWinsId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          newWrap.remove();
+          await new Promise((r) => setTimeout(r, 60));
+          const unfocusedFallbackId = document.getElementById('agy-prism-pill')?.parentElement?.id || null;
+
+          // 9) Navigate back to Home / no-slot view (!slot): remove main panes, verify pill & CSS cleaned up, then assert ZERO churn on 20 mutations + 20 focusin + 20 pointerdown!
+          host.innerHTML = '';
+          await new Promise((r) => setTimeout(r, 60));
+          const homeAfterClear = {
+            hasPill: Boolean(document.getElementById('agy-prism-pill')),
+            hasPillCss: Boolean(document.getElementById('agy-prism-pill-css')),
+          };
+
+          const orb = document.querySelector('#agy-prism-popover .prism-corner-orb');
+          const sheet = document.querySelector('#agy-prism-popover .prism-sheet');
+          const homeTarget = document.getElementById('home-target');
+          let orbStyleWrites = 0;
+          let orbHiddenWrites = 0;
+          let sheetStyleWrites = 0;
+          let sidebarLayoutQueries = 0;
+          const origQsa = Document.prototype.querySelectorAll;
+          Document.prototype.querySelectorAll = function (sel) {
+            if (typeof sel === 'string' && sel.includes('sidebar-split')) sidebarLayoutQueries += 1;
+            return origQsa.call(this, sel);
+          };
+          const churnObs = new MutationObserver((recs) => {
+            for (const r of recs) {
+              if (r.target === orb && r.attributeName === 'style') orbStyleWrites += 1;
+              if (r.target === orb && r.attributeName === 'hidden') orbHiddenWrites += 1;
+              if (r.target === sheet && r.attributeName === 'style') sheetStyleWrites += 1;
+            }
+          });
+          churnObs.observe(orb, { attributes: true, attributeFilter: ['style', 'hidden'] });
+          churnObs.observe(sheet, { attributes: true, attributeFilter: ['style'] });
+          let zeroVpHome = null;
+          try {
+            for (let i = 0; i < 20; i += 1) {
+              const s = document.createElement('span');
+              s.textContent = 'home-item-' + i;
+              homeTarget.appendChild(s);
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            for (let i = 0; i < 20; i += 1) {
+              homeTarget.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+              homeTarget.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            await new Promise((r) => setTimeout(r, 60));
+
+            // 9B) Under 0x0 viewport on Home view (no main footer, only offscreen negative-coord #offscreen-probe + nonMain), offscreen probe MUST stay rejected!
+            const origW = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+            const origH = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+            Object.defineProperty(window, 'innerWidth', { value: 0, configurable: true });
+            Object.defineProperty(window, 'innerHeight', { value: 0, configurable: true });
+            try {
+              homeTarget.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+              homeTarget.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+              await new Promise((r) => setTimeout(r, 60));
+              zeroVpHome = {
+                pillPresent: Boolean(document.getElementById('agy-prism-pill')),
+                pillCssPresent: Boolean(document.getElementById('agy-prism-pill-css')),
+              };
+            } finally {
+              if (origW) Object.defineProperty(window, 'innerWidth', origW);
+              if (origH) Object.defineProperty(window, 'innerHeight', origH);
+            }
+          } finally {
+            churnObs.disconnect();
+            Document.prototype.querySelectorAll = origQsa;
+            try { window.__agyPrismPanel.destroy(); } catch (_) {}
+          }
+
+          return {
+            initialNoSlot,
+            initialActiveId,
+            afterUnfocusedFlipId,
+            afterHiddenId,
+            afterAriaHiddenId,
+            newComposerWinsId,
+            unfocusedFallbackId,
+            homeAfterClear,
+            zeroVpHome,
+            churn: {
+              sidebarLayoutQueries,
+              orbStyleWrites,
+              orbHiddenWrites,
+              sheetStyleWrites,
+              pillCssOrphaned: Boolean(document.getElementById('agy-prism-pill-css')),
+              pillPresent: Boolean(document.getElementById('agy-prism-pill')),
+            },
+          };
+        })()`);
+
+        assert.equal(multiPaneAndHome.initialNoSlot.hasPill, false, 'S3-13: nonMain composers or offscreen probe wrongly selected!');
+        assert.equal(multiPaneAndHome.initialNoSlot.hasPillCss, false, 'S3-13: #agy-prism-pill-css injected on initial no-slot page!');
+        assert.equal(multiPaneAndHome.initialActiveId, 'footer-b', `S3-13: expected active pane footer-b, got ${multiPaneAndHome.initialActiveId}`);
+        assert.equal(multiPaneAndHome.afterUnfocusedFlipId, 'footer-a', `S3-13: expected data-pane-unfocused flip to footer-a, got ${multiPaneAndHome.afterUnfocusedFlipId}`);
+        assert.equal(multiPaneAndHome.afterHiddenId, 'footer-b', `S3-13: expected hidden switch to footer-b, got ${multiPaneAndHome.afterHiddenId}`);
+        assert.equal(multiPaneAndHome.afterAriaHiddenId, 'footer-a', `S3-13: expected aria-hidden switch to footer-a, got ${multiPaneAndHome.afterAriaHiddenId}`);
+        assert.equal(multiPaneAndHome.newComposerWinsId, 'footer-new', `S3-13: expected newComposer footer-new to beat unfocused panes, got ${multiPaneAndHome.newComposerWinsId}`);
+        assert.equal(multiPaneAndHome.unfocusedFallbackId, 'footer-a', `S3-13: expected unfocusedMain fallback footer-a, got ${multiPaneAndHome.unfocusedFallbackId}`);
+        assert.equal(multiPaneAndHome.homeAfterClear.hasPill, false, 'S3-13: pill remained after clearing main panes');
+        assert.equal(multiPaneAndHome.homeAfterClear.hasPillCss, false, 'S3-13: #agy-prism-pill-css remained orphaned after clearing main panes');
+        assert.equal(multiPaneAndHome.zeroVpHome?.pillPresent, false, 'S3-13: 0x0 viewport on Home view wrongly mounted pill in offscreen #offscreen-probe!');
+        assert.equal(multiPaneAndHome.zeroVpHome?.pillCssPresent, false, 'S3-13: 0x0 viewport on Home view orphaned #agy-prism-pill-css!');
+        assert.equal(multiPaneAndHome.churn.sidebarLayoutQueries, 0, `S3-13: Home !slot view triggered ${multiPaneAndHome.churn.sidebarLayoutQueries} positionTriggersAndSheet() runs!`);
+        assert.equal(multiPaneAndHome.churn.orbStyleWrites, 0, `S3-13: Home !slot view had ${multiPaneAndHome.churn.orbStyleWrites} orb style writes!`);
+        assert.equal(multiPaneAndHome.churn.orbHiddenWrites, 0, `S3-13: Home !slot view had ${multiPaneAndHome.churn.orbHiddenWrites} orb hidden writes!`);
+        assert.equal(multiPaneAndHome.churn.sheetStyleWrites, 0, `S3-13: Home !slot view had ${multiPaneAndHome.churn.sheetStyleWrites} sheet style writes!`);
+        assert.equal(multiPaneAndHome.churn.pillCssOrphaned, false, 'S3-13: #agy-prism-pill-css orphaned on Home view after interactions');
+        assert.equal(multiPaneAndHome.churn.pillPresent, false, 'S3-13: unexpected pill on Home view');
+
+        assert.deepEqual(hubPillPage.consoleErrors, [], `S3-13 hubPillPage console.error: ${hubPillPage.consoleErrors.join(' | ')}`);
+        assert.deepEqual(hubPillPage.pageExceptions, [], `S3-13 hubPillPage exception: ${hubPillPage.pageExceptions.join(' | ')}`);
+        assert.deepEqual(multiPanePage.consoleErrors, [], `S3-13 multiPanePage console.error: ${multiPanePage.consoleErrors.join(' | ')}`);
+        assert.deepEqual(multiPanePage.pageExceptions, [], `S3-13 multiPanePage exception: ${multiPanePage.pageExceptions.join(' | ')}`);
+
+        return 'panel.js handoff (.agy-composer-footer on-screen) + closed/open remount (0 sheet moves) + pill-css recovery + 120-tick streaming (0 rect reads) + 0x0 viewport guard + cached footer orb hide + multi-pane/nonMain/offscreen + Home !slot 0-churn + destroy() race verified';
+      } finally {
+        await browser.closePage(multiPanePage).catch(() => {});
+        await browser.closePage(hubPillPage).catch(() => {});
+      }
     });
   } finally {
     await browser.close().catch(() => {});

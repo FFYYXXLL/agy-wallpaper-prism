@@ -1,7 +1,7 @@
 # Wallpaper Prism (`agy-wallpaper-prism`)
 
 > **Repository**: [https://github.com/azwosile/agy-wallpaper-prism](https://github.com/azwosile/agy-wallpaper-prism)  
-> **Version**: `2.4.1` · **Zero Agent Tokens** · **Zero `app.asar` Modification** · **License**: MIT
+> **Version**: `2.4.2` · **Zero Agent Tokens** · **Zero `app.asar` Modification** · **License**: MIT
 
 **适用于 Google Antigravity 的棱镜液态玻璃皮肤与动态壁纸工作台**  
 **Obsidian Prism Liquid Glass Skin & Wallpaper Engine Studio for Google Antigravity**
@@ -12,34 +12,38 @@
 
 ## 简体中文文档
 
-### 1. 简介与 `v2.4.1` 核心亮点
+### 1. 简介与 `v2.4.2` 核心亮点
 
 `agy-wallpaper-prism` 为 Google Antigravity 2.x 带来基于 **Obsidian Prism** 光学层次体系的整窗液态玻璃皮肤，以及兼容 **Steam Wallpaper Engine (`431960`)** 与本地多媒体的动态壁纸工作台：
 
 - **零 Agent 上下文 / Token 消耗**：插件默认不向模型注入任何 MCP 工具或系统提示词，渲染、流媒体与皮肤控制完全在带外 Sidecar 进程中运行。
 - **零 `app.asar` 侵入修改**：通过 **Zero-Enable Ephemeral CDP**（零持久域：严格禁用 `Page.enable`、`Runtime.enable`、`Page.addScriptToEvaluateOnNewDocument` 与 `Runtime.addBinding`）进行安全挂载，并具备 **Fail-Open** 首帧就绪门控与双阶段 `fsync` 启动金丝雀熔断保护。
 
-#### `v2.4.1` 新特性亮点
+#### `v2.4.2` 新特性与稳定性亮点
 
-1. **可选自定义开场动画（Opening Animation，默认关闭）**
+1. **输入栏 `#agy-prism-pill` 重挂载自动恢复与多窗格活跃跟随（PR `#15` 演进加固）**
+   - **面板关闭/打开全周期自愈**：当 React 重建 `.agy-composer-footer` 或 `<head>` 中 `#agy-prism-pill-css` 丢失时，过滤型 `MutationObserver`（结合微任务合并与 `takeRecords()` 自变更消费）立即无感恢复 `#agy-prism-pill`，且在 Quick Prism 浮窗打开期间绝不抖动重定位 `els.sheet`。
+   - **多窗格智能跟随与离屏防护**：统一通过 `isEligiblePillSlot()` 过滤 `.agy-composer-footer` 及全部 legacy 兜底选择器，自动响应 `data-pane-unfocused` / `hidden` / `aria-hidden` 与 `focusin`/`pointerdown` 切换至活跃主输入栏，严格排除侧栏/子代理/语音辅助输入栏（`nonMain`）与离屏探测节点，并内置零视口（`0×0`）最小化保护。
+   - **零流式布局抖动与 Home 零空转**：AI 流式输出期间跳过无关文本/内容增量实现 `0` 次强制布局读取；无槽位 Home 视图不残留 `#agy-prism-pill-css` 且保持 `0` 样式空转；`triggerMode === 'pill'` 下重新挂回已含胶囊的缓存 footer 时自动同步隐藏兜底角标。
+2. **可选自定义开场动画（`v2.4.1` Opening Animation，默认关闭）**
    - **默认关闭、零冷启动干扰**：`introEnabled` 默认为 `false`；开启后仅在每次启动 Antigravity 宿主窗口时自动播放一次全屏开场动画（通过 `window.__agyPrismIntroPlayed` 防重复播放），绝不在配置微调、热重载或 SSE 重连时误触发。
    - **双源自由设定**：
      - **Wallpaper 动态壁纸模式（`wallpaper`）**：可直接从已扫描的 **Steam Wallpaper Engine (`431960`)** 动态壁纸库或本地壁纸库中挑选任意视频、`Scene` 场景或 `Web` 壁纸作为开场动画（支持「✦ 选用当前壁纸」快捷设定）。
      - **自定义视频模式（`custom`）**：支持直接选择 / 上传本地视频文件（`MP4 / WebM / MOV / MKV / M4V / OGV`，最大 `512 MiB`），独立保存于 `<dataDir>/intro/`（SHA-256 去重），完全不混入壁纸库与轮播列表；复用回环 `HTTP 206`、跨协议 `fetch+blob` 与 `/mse-fmp4/` 完整流式管线。
    - **精细播放控制与即时宿主预览**：支持自定义播放时长（`0s` 播完自动结束至 `30s`，内置快捷时长按钮）、淡出过渡（`200–2000ms`）、画面适配（`铺满裁切 Cover` / `完整适应 Contain`）、静音/音量控制（浏览器拦截有声自动播放时自动静默降级不卡死）、底部进度条与跳过胶囊（支持点击画面、`Esc` / `空格` / `回车` 即时跳过），以及工作台内 **「▶ 立即在宿主窗口预览」**（`POST /api/intro/preview`）。
    - **严守五大工程红线**：对 `buildHostMicroBootstrap`（`<= 6,144 B`）保持 **`0 B` 增量**；内建 **`4.5s` 首帧解码 Fail-Open 看门狗**（媒体损坏或 404 时自动无痕退出绝不黑屏阻塞），设置 `data-browser-occluder="true"` 与防汉化隔离属性，并在软停用 / `Ctrl+Alt+Shift+R` 逃生时立即销毁叠加层与全部 Blob URL。
-2. **12 区域对话气泡与宿主控件玻璃化体系（`v2.4.0` 默认无毛玻璃完整继承）**
+3. **12 区域对话气泡与宿主控件玻璃化体系（`v2.4.0` 默认无毛玻璃完整继承）**
    - 将统一 `REGION_IDS` 从 8 个扩展至 **12 个区域**：在原有 `topbar`、`wco`、`sidebar`、`workspace`、`card`、`composer`、`rightPane`、`popover` 基础上，正式拆出并独立精调 **用户消息气泡（`userBubble`）**、**AI 回复与任务卡（`assistantBubble`）**、**代码块与表格（`codeBlock`）** 与 **按钮及交互控件（`controls`）**。
    - **默认无毛玻璃（Zero-Blur Default）**：`userBubble`、`assistantBubble`、`codeBlock`、`controls` 与 `card` 五大新增/内容区域默认保持 **`无毛玻璃`（`style: 'none'`, `blur: 0`）** 锐利清透观感（并移除隐藏自动模糊与非浮窗 `.surface-glass` 误模糊）；其余 7 个工作台外框浮岛保留 `16px` 默认磨砂，同时新增一键 **`清透无雾 / Crisp Glass`（`crisp`）** 场景预设实现全区域 `0px` 零模糊。
    - **5 种玻璃材质风格 + 饱和度与投影深度**：每个区域均支持 **`无毛玻璃 / 毛玻璃 / 水晶玻璃 / 半透着色 / 纯色`**（`none` / `frosted` / `crystal` / `tinted` / `solid`，以及跟随默认 `auto`），搭配 **玻璃色彩饱和度（`50%–220%`）**、**投影深度倍率（`0–2×`）** 与零透明度无幽灵阴影守卫；共 **9 项光学属性** 随预设切换统一重置且绝不破坏排版圆角。
    - **精确防叠框与护眼隔离**：外层 `<pre>` 镂空单框渲染修复与语法高亮色保留；当 `assistantBubble` 开启模糊时自动抑制内部代码块嵌套 `backdrop-filter`；高优先级 `body[data-agy-theme]` 规则覆盖按钮、输入框、标签页、切换胶囊、滚动条滑块与语音胶囊（微按钮与行内 `code` 始终保持零模糊）。
    - **五端 100% 实时联动与静态对齐**：工作台 **12 区域分类手风琴**、**双形态可视化编辑器**（侧栏弹窗 + 浏览器全屏 Popout IDE）、**CDP 12 区域真实宿主点击拾取器**、**Quick Prism (`Ctrl+Alt+W`)** 行内风格循环切换胶囊以及 **`static-css` 纯静态模式** 全线打通。
-3. **大型 / 4K60 HEVC 稳定流媒体、`Scene` 高清 `.tex` 解码与窄屏滚动（PR `#12` & `#13` + `F-01`）**
+4. **大型 / 4K60 HEVC 稳定流媒体、`Scene` 高清 `.tex` 解码与窄屏滚动（PR `#12` & `#13` + `F-01`）**
    - **Priority 0 大视频 MSE 直连与高码率 4K60 保护**：合入 **PR `#12`** 与 **PR `#13`**，对静音大/长视频（`>= 100 MiB` 或 `>= 90s`）优先直连回环 `/mse-fmp4/` 流，释放宿主代理通道避免工作台卡顿；支持 HEVC 非零初始 PTS 对齐、`48 MiB / 64 MiB / 80 MiB` 字节感知前瞻驱逐、`QuotaExceededError`（`<2s` 与暂停态）无闪烁恢复及循环重挂载无缝冻结衔接（Zero-Blanking Loop Remount）。
    - **解除静音自动无缝切流 & 代理并发扩容（`F-01`）**：`mediaKey` 追踪大视频音频流状态，开启声音时自动切至带音轨流媒体（不黑屏）；`MAX_CONCURRENT_STREAM_PROXIES` 提升至 `4`（TCP RST 防池饥饿 + `10s` 背压卡顿清理 + `seeking` 死锁自愈）。
    - **零依赖 `Scene` 高清 `.tex` 提取与 `web` 壁纸增强**：在 `pkg-scene.mjs` 中纯 Node 标准库实现 `TEXB0001..0004`（LZ4 解压、内嵌 `PNG/JPEG/WebP` 直出、以及 `RGBA8888 / DXT1 / DXT3 / DXT5` 纯 JS 转码 PNG）通过 `/scene-image/` 输出高清画面；为 `/media-proxy/web/` 注入 `<base href>`、`viewport` 与随机文件/媒体事件 Shim，并保持 `1:1` 缩放清晰无模糊。
    - **窄屏（`<840px`）工作台统一滚动**：修复窄侧栏下预览区与标签页统一滚动、粘性 `.prism-tabs-bar`（`scroll-margin-top: 56px` 防手风琴定位遮挡）、虚拟网格第 `27` 项后连续滚动与 `0×0` 容器深度休眠检测。
-4. **跨版本稳固基座（`v2.3.0` 能力完整保留并升级）**
+5. **跨版本稳固基座（`v2.3.0` 能力完整保留并升级）**
    - **CDP 真实宿主点击拾取检查器（`0 B` 微引导增量）**、**无上限直连视频播放（`MAX_BLOB_MEDIA_BYTES = Infinity`）**、**单实例 Sidecar `instanceId` 围栏与孤儿自退出（PR `#11`）**、**4 套纯 CSS 侧栏列表样式** 与 **三端一键开关 / `Ctrl+Alt+Shift+R` 紧急恢复** 均完整保留并同步支持 12 区域体系。
 
 ---
@@ -48,7 +52,7 @@
 
 #### 方式 A：通过 GitHub Releases 压缩包安装（推荐普通用户）
 
-1. 前往 [GitHub Releases](https://github.com/azwosile/agy-wallpaper-prism/releases) 下载对应版本的 `agy-wallpaper-prism-v2.4.1.tar.gz`（或 `.zip`）以及 `agy-wallpaper-prism-v2.4.1.tar.gz.sha256` 校验文件。
+1. 前往 [GitHub Releases](https://github.com/azwosile/agy-wallpaper-prism/releases) 下载对应版本的 `agy-wallpaper-prism-v2.4.2.tar.gz`（或 `.zip`）以及 `agy-wallpaper-prism-v2.4.2.tar.gz.sha256` 校验文件。
 2. 校验压缩包 SHA-256 完整性后，将其**完整解压为真实文件夹**（Windows 下**切勿**使用 NTFS 目录联接 Junction 或符号链接 Symlink，Antigravity 会跳过非真实目录）至：
    - `<USER_HOME>/.gemini/config/plugins/agy-wallpaper-prism`
 3. 在 Antigravity 内打开 [Wallpaper Prism 扩展管理页](customization://agy-wallpaper-prism) 确认已启用，之后即可在工作台顶部或 **宿主与系统** 标签页使用 **GitHub Release 一键自更新**（自动校验 `.sha256` 与 `tar-safe.mjs` 安全解包并在失败时原子回滚）。
@@ -105,11 +109,11 @@ node scripts/install-local.mjs
 
 ```text
 agy-wallpaper-prism/
-├── plugin.json                     # 官方 10 键插件清单 (version: 2.4.1)
+├── plugin.json                     # 官方 10 键插件清单 (version: 2.4.2)
 ├── package.json                    # Node >=22 ESM 包配置与构建/打包/CLI 脚本
 ├── assets/logo.svg                 # 256×256 棱镜矢量图标
 ├── docs/                           # 双语文档导航、CHANGELOG、DSH 对齐规范与历史档案
-├── skills/wallpaper-prism/SKILL.md # Agent 按需调度与安全 CLI 指南 (v2.4.1)
+├── skills/wallpaper-prism/SKILL.md # Agent 按需调度与安全 CLI 指南 (v2.4.2)
 ├── .github/workflows/release.yml   # GitHub Actions 自动化验证与三产物发布流
 ├── src/
 │   ├── shared/                     # 12 区域统一 Schema、5 种玻璃风格、5 套光学预设与 498 键中英字典
@@ -139,7 +143,7 @@ agy-wallpaper-prism/
 | `npm run build` | `node scripts/build.mjs` | 将 `src/studio-ui/` 确定性内联构建为纯 LF `sidecars/prism_studio/index.html` |
 | `npm run install:local` | `node scripts/install-local.mjs` | 真实文件安装至 `<USER_HOME>/.gemini/config/plugins/agy-wallpaper-prism` 并热同步 |
 | `npm test` | `node test/verify-all.mjs` | 运行全部自动化测试套件（提交前如有未提交修改，先设置 `$env:PRISM_ALLOW_DIRTY_GIT='1'`） |
-| `npm run pack:release` | `node scripts/pack-release.mjs` | 生成 `dist/agy-wallpaper-prism-v2.4.1.{tar.gz,tar.gz.sha256,zip}` 三产物 |
+| `npm run pack:release` | `node scripts/pack-release.mjs` | 生成 `dist/agy-wallpaper-prism-v2.4.2.{tar.gz,tar.gz.sha256,zip}` 三产物 |
 | `npm run status` | `node host/cli.mjs status` | 只读检查 Sidecar、CDP、快捷方式、金丝雀与当前壁纸状态 |
 | `npm run wake` | `node host/cli.mjs wake` | 温和唤醒并重新挂载宿主皮肤 |
 | `npm run reset-canary` | `node host/cli.mjs reset-canary` | 清除启动金丝雀 `tripped` 熔断状态并恢复启用 |
@@ -171,6 +175,7 @@ agy-wallpaper-prism/
 ### 7. 致谢与贡献者
 
 - **特别致谢 [`@zmzwynzj`](https://github.com/zmzwynzj)**：
+  - 提出 **PR `#15`**（`fix: restore composer prism pill after remount`），揭示面板关闭态 `.agy-composer-footer` 重挂载丢失与多窗格输入栏跟随问题并提出初始修复方向（在 `v2.4.2` 演进落地为统一过滤槽位解析与零空转观测架构）。
   - 贡献 **PR `#11`**（`fix(sidecar,cdp): fence superseded sidecar instances and exit when orphaned`，合并于 `88a6a0a`），彻底消除被接管 Sidecar 在 SSE 重连窗口抢占控制权与孤儿进程驻留问题。
   - 贡献 **PR `#12`**（`fix: stabilize large/4K60 HEVC video streaming, scene HD .tex & web adaptation, and narrow Studio scroll`，合并于 `235df43`），带来大视频 Priority 0 MSE 流控、HEVC 初始 PTS 对齐、纯 JS `Scene` 高清 `.tex` 解码（`PNG/JPEG/WebP/RGBA8888/DXT1/3/5`）、`web` 壁纸适配与 `<840px` 窄屏工作台统一滚动修复。
   - 贡献 **PR `#13`**（`fix(host): prevent high-bitrate 4K60 MSE QuotaExceededError black flash and blanking loop remount`，合并于 `4e918fb`），实现字节感知 4K60 MSE 前瞻驱逐、`QuotaExceededError` 恢复与循环重挂载零黑屏衔接。
@@ -185,34 +190,38 @@ agy-wallpaper-prism/
 
 ## English Documentation
 
-### 1. Overview & `v2.4.1` Release Highlights
+### 1. Overview & `v2.4.2` Release Highlights
 
 `agy-wallpaper-prism` delivers an **Obsidian Prism** layered acrylic workbench skin and a full **Steam Wallpaper Engine (`431960`)** + local media studio for Google Antigravity 2.x:
 
 - **Zero Agent Context/Token Overhead**: Registers no model-visible tools or prompt injections; all rendering, media streaming, and configuration run out-of-band in a gentle Sidecar process.
 - **Zero `app.asar` Modification**: Attaches passively via **Zero-Enable Ephemeral CDP** (zero `Page.enable`, `Runtime.enable`, `Page.addScriptToEvaluateOnNewDocument`, or `Runtime.addBinding`), gated by a Fail-Open first-frame media stage and two-phase `fsync` Boot Canary circuit breaker.
 
-#### What's New in `v2.4.1`
+#### What's New in `v2.4.2`
 
-1. **Optional Customizable Opening Animation (Disabled by Default)**
+1. **Composer `#agy-prism-pill` Remount Recovery & Active Multi-Pane Following (PR `#15` Hardening)**
+   - **Full-Lifecycle Self-Healing**: Automatically restores `#agy-prism-pill` and `#agy-prism-pill-css` whenever React recreates `.agy-composer-footer` or removes the pill stylesheet—both while Quick Prism is closed and while it is open (without shifting `els.sheet`).
+   - **Filtered Multi-Pane Following & Offscreen Protection**: Applies unified `isEligiblePillSlot()` filtering across `.agy-composer-footer` and all legacy fallbacks, follows the active pane across `data-pane-unfocused`, `hidden`, `aria-hidden`, `focusin`, and `pointerdown`, excludes `nonMain` side-panel/subagent/voice composers and offscreen workbench probes, and guards against `0×0` minimized viewports.
+   - **Zero Streaming Layout Thrash & Zero Home Churn**: Filters unrelated streaming prose DOM mutations (`0` forced `getBoundingClientRect()` reads), drains self-mutations via `takeRecords()`, keeps Home / no-slot views free of orphaned `#agy-prism-pill-css` and style churn, and hides stale fallback orbs when cached footers re-attach under `triggerMode === 'pill'`.
+2. **Optional Customizable Opening Animation (`v2.4.1`, Disabled by Default)**
    - **Zero Overhead When Off**: `introEnabled` defaults to `false`. When enabled, it plays a fullscreen opening animation once per Antigravity window launch (`window.__agyPrismIntroPlayed` session guard) and never retriggers on config edits, hot-reloads, or SSE reconnects.
    - **Dual Configurable Sources**:
      - **Wallpaper Engine / Library (`wallpaper`)**: Pick any dynamic wallpaper (`video`, `scene`, or `web`) from your scanned Steam Wallpaper Engine (`431960`) or local library, with a 1-click **Use Active Wallpaper** shortcut.
      - **Custom Video (`custom`)**: Upload any local video (`MP4 / WebM / MOV / MKV / M4V / OGV`, up to `512 MiB`) stored cleanly in `<dataDir>/intro/` (SHA-256 deduplicated, never cluttering your wallpaper library or playlists), powered by the full `HTTP 206` / cross-scheme `fetch+blob` / `/mse-fmp4/` streaming pipeline.
    - **Polished Playback & Live Host Preview**: Configure play duration (`0s` play-to-end up to `30s`), fade-out transition (`200–2000ms`), framing (`Cover` / `Contain`), mute & volume (with automatic muted fallback if autoplay with sound is blocked), bottom progress bar & skip pill (click, `Esc`, `Space`, or `Enter` to skip immediately), plus 1-click **Preview Intro in Host Window** (`POST /api/intro/preview`).
    - **Engineering Redlines Preserved**: **`0 B` delta** to `buildHostMicroBootstrap <= 6,144 B`, **`4.5s` Fail-Open first-frame watchdog** (broken/404 media dismisses cleanly without blocking the UI), `data-browser-occluder="true"` + CN-L10n isolation, and instant cleanup on soft-disable or `Ctrl+Alt+Shift+R`.
-2. **12-Region Chat Bubbles & Host Controls Glassmorphism (`v2.4.0` Zero-Blur Default)**
+3. **12-Region Chat Bubbles & Host Controls Glassmorphism (`v2.4.0` Zero-Blur Default)**
    - Expands canonical `REGION_IDS` from 8 to **12 regions**: adding **User Bubble (`userBubble`)**, **Assistant Reply & Turn Cards (`assistantBubble`)**, **Code Blocks & Tables (`codeBlock`)**, and **Host Controls (`controls`)** alongside `topbar`, `wco`, `sidebar`, `workspace`, `card`, `composer`, `rightPane`, and `popover`.
    - **Zero-Blur Default on New Surfaces**: `userBubble`, `assistantBubble`, `codeBlock`, `controls`, and `card` default to **`No Blur` (`style: 'none'`, `blur: 0`)** for razor-sharp legibility out of the box (retiring hidden `chipBlurPx` auto-blur and stray non-popover `.surface-glass` blur). The 7 shell/overlay regions preserve `DEFAULT_CONFIG.glassBlur = 16`, while a new 1-click **`Crisp Glass` (`crisp`)** scene preset sets `0px` blur across every surface.
    - **5 Glass Styles + Saturation & Elevation**: Every region supports **`No Blur / Frosted / Crystal / Tinted / Solid`** (`none` / `frosted` / `crystal` / `tinted` / `solid`, plus `auto` default) with **Glass Saturation (`50%–220%`)**, **Shadow Elevation (`0–2×`)**, and a zero-alpha shadow guard (`alpha <= 0.01` emits zero phantom drop shadow). All **9 optical keys** reset cleanly with scene presets without disturbing layout geometry or typography.
    - **Single-Box Code Protection & High-Specificity Controls**: Hollows outer `<pre>` wrappers for single-box code cards while preserving syntax-highlight `<span>` colors, automatically suppresses nested `--prism-code-backdrop: none` inside blurred `[data-testid="planner-response-text"]`, and styles buttons, fields, tabs, toggle groups, voice pills, and overlay scrollbars under `body[data-agy-theme]` specificity while keeping micro-buttons and inline `code` unblurred.
    - **Unified Across All 5 Surfaces**: Fully wired across **Studio 12-Region Categorized Accordions**, **Dual-Form Visual Editor** (responsive in-sidebar Modal + fullscreen browser Popout IDE), **CDP 12-Region Live Host Picker**, **Quick Prism (`Ctrl+Alt+W`)** inline Glass Style cycler pills, and **`static-css` mode**.
-3. **Large / 4K60 HEVC Streaming, Scene HD `.tex` & Web Adaptation, Narrow Studio Scroll (PR `#12` & PR `#13` + `F-01`)**
+4. **Large / 4K60 HEVC Streaming, Scene HD `.tex` & Web Adaptation, Narrow Studio Scroll (PR `#12` & PR `#13` + `F-01`)**
    - **Priority 0 MSE Streaming & 4K60 Protection**: Integrates **PR `#12`** and **PR `#13`** to route large/long muted videos (`>= 100 MiB` or `>= 90s`) through loopback `/mse-fmp4/` (keeping `plugin://` free for Studio), adding HEVC initial PTS alignment (`alignMseInitialPts`), byte-aware `48 / 64 / 80 MiB` 4K60 MSE lead capping & rolling eviction, bounded `QuotaExceededError` recovery without poster flashes, and non-blanking same-media loop remount.
    - **Unmute Auto-Remount & Concurrency Cap (`F-01`)**: Encodes audio-active state in `mediaKey` so unmuting a large video seamlessly remounts onto an audio-capable stream without blanking, and raises `MAX_CONCURRENT_STREAM_PROXIES` to `4` with TCP RST pool eviction, `10s` backpressure stall cleanup, and `seeking` deadlock self-healing.
    - **Zero-Dep Scene HD `.tex` Extractor & Web Fixes**: Adds pure-Node `TEXB0001..0004` decoding (`PNG/JPEG/WebP/RGBA8888/DXT1/DXT3/DXT5` -> `/scene-image/`) in `pkg-scene.mjs`, `/media-proxy/web/` `<base href>` + viewport + WE API shims, and crisp `1:1` `--prism-media-transform: none`.
    - **Narrow `<840px` Unified Studio Scroll**: Enables unified `.prism-workspace` vertical scrolling with sticky `.prism-tabs-bar` (`scroll-margin-top: 56px` accordion clearance), fixed virtual library scrolling past item 27, and `0×0` `#app` Soft/Deep Sleep detection.
-4. **Hardened `v2.3.0` Foundation Retained & Upgraded**
+5. **Hardened `v2.3.0` Foundation Retained & Upgraded**
    - Preserves `0 B` micro-bootstrap delta (`<= 6,144 B`), uncapped `MAX_BLOB_MEDIA_BYTES = Infinity` direct playback, PR `#11` single-instance Sidecar fencing & orphan exit, 4 pure-CSS sidebar list styles, and instant `Ctrl+Alt+Shift+R` / `4× Esc` native recovery.
 
 ---
@@ -221,7 +230,7 @@ agy-wallpaper-prism/
 
 #### Method A — GitHub Releases Archive (Recommended for Users)
 
-1. Download `agy-wallpaper-prism-v2.4.1.tar.gz` (or `.zip`) and `agy-wallpaper-prism-v2.4.1.tar.gz.sha256` from [GitHub Releases](https://github.com/azwosile/agy-wallpaper-prism/releases).
+1. Download `agy-wallpaper-prism-v2.4.2.tar.gz` (or `.zip`) and `agy-wallpaper-prism-v2.4.2.tar.gz.sha256` from [GitHub Releases](https://github.com/azwosile/agy-wallpaper-prism/releases).
 2. Verify the SHA-256 checksum and extract as a **real directory** (never an NTFS junction or symlink on Windows, which Antigravity ignores) into:
    - `<USER_HOME>/.gemini/config/plugins/agy-wallpaper-prism`
 3. Manage or enable the plugin via [Wallpaper Prism Customizations](customization://agy-wallpaper-prism). Installed release builds support **1-Click GitHub Release Self-Update** inside Studio (**Host & System**) with `.sha256` verification, `tar-safe.mjs` validation, and atomic rollback.
@@ -276,11 +285,11 @@ node scripts/install-local.mjs
 
 ```text
 agy-wallpaper-prism/
-├── plugin.json                     # Official 10-key plugin manifest (version: 2.4.1)
+├── plugin.json                     # Official 10-key plugin manifest (version: 2.4.2)
 ├── package.json                    # Node >=22 ESM package & build/pack/CLI scripts
 ├── assets/logo.svg                 # 256×256 faceted Prism vector icon
 ├── docs/                           # Bilingual docs index, CHANGELOG, DSH parity spec & archives
-├── skills/wallpaper-prism/SKILL.md # Agent navigation & safe CLI skill (v2.4.1)
+├── skills/wallpaper-prism/SKILL.md # Agent navigation & safe CLI skill (v2.4.2)
 ├── .github/workflows/release.yml   # Automated CI verification & 3-artifact GitHub Release workflow
 ├── src/
 │   ├── shared/                     # 12-region schema, 5 glass styles, 5 scene presets & 498-key zh/en i18n
@@ -310,7 +319,7 @@ All commands align verbatim with `package.json` (requires Node.js `>= 22.0.0`):
 | `npm run build` | `node scripts/build.mjs` | Build deterministic pure-LF single-file `sidecars/prism_studio/index.html` |
 | `npm run install:local` | `node scripts/install-local.mjs` | Real-file install into `<USER_HOME>/.gemini/config/plugins/agy-wallpaper-prism` + live reload |
 | `npm test` | `node test/verify-all.mjs` | Run all verification suites (set `$env:PRISM_ALLOW_DIRTY_GIT='1'` when testing uncommitted edits) |
-| `npm run pack:release` | `node scripts/pack-release.mjs` | Produce deterministic `dist/agy-wallpaper-prism-v2.4.1.{tar.gz,tar.gz.sha256,zip}` |
+| `npm run pack:release` | `node scripts/pack-release.mjs` | Produce deterministic `dist/agy-wallpaper-prism-v2.4.2.{tar.gz,tar.gz.sha256,zip}` |
 | `npm run status` | `node host/cli.mjs status` | Read-only diagnostic report (Sidecar, CDP, shortcuts, canary, active item) |
 | `npm run wake` | `node host/cli.mjs wake` | Gently wake and mount the Prism skin |
 | `npm run reset-canary` | `node host/cli.mjs reset-canary` | Clear tripped Boot Canary Safe Mode and re-enable skin |
@@ -342,6 +351,7 @@ Additional direct CLI commands: `node host/cli.mjs preset <crisp|crystal|islands
 ### 7. Acknowledgments & Contributors
 
 - **Special thanks to [`@zmzwynzj`](https://github.com/zmzwynzj)**:
+  - Opened **PR `#15`** (`fix: restore composer prism pill after remount`), surfacing the closed-popover `.agy-composer-footer` remount & multi-pane active composer following problem and proposing the initial direction hardened in `v2.4.2`.
   - Contributed **PR `#11`** (`fix(sidecar,cdp): fence superseded sidecar instances and exit when orphaned`, merged in `88a6a0a`), eliminating SSE hijack loops by superseded Sidecars and ensuring orphaned instances exit cleanly.
   - Contributed **PR `#12`** (`fix: stabilize large/4K60 HEVC video streaming, scene HD .tex & web adaptation, and narrow Studio scroll`, merged in `235df43`), adding Priority 0 large-video MSE routing, HEVC initial PTS alignment, zero-dep Scene HD `.tex` decoding (`PNG/JPEG/WebP/RGBA8888/DXT1/3/5`), `web` wallpaper shims, and `<840px` unified Studio scrolling.
   - Contributed **PR `#13`** (`fix(host): prevent high-bitrate 4K60 MSE QuotaExceededError black flash and blanking loop remount`, merged in `4e918fb`), delivering byte-aware 4K60 MSE backpressure/eviction, startup/paused `QuotaExceededError` recovery without poster flashes, and non-blanking loop remount.

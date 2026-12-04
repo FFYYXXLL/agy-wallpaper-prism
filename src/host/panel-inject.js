@@ -1,4 +1,4 @@
-// In-Host Quick Prism Popover & Statusbar/Corner Trigger for Antigravity (agy-wallpaper-prism v2.4.1).
+// In-Host Quick Prism Popover & Statusbar/Corner Trigger for Antigravity (agy-wallpaper-prism v2.4.2).
 //
 // Self-contained ES2020 browser IIFE injected over CDP alongside `wallpaper-inject.js`.
 // Strictly isolated inside `#agy-prism-popover` (`all: initial; position: fixed; z-index: 45`)
@@ -9,7 +9,7 @@
 (function agyPrismPanelMain() {
   'use strict';
 
-  var VERSION = '2.4.1';
+  var VERSION = '2.4.2';
   var W = typeof window !== 'undefined' ? window : null;
   if (!W || !W.document) return { installed: false, reason: 'no-window' };
   try {
@@ -643,6 +643,8 @@
   var domObserver = null;
   var themeObserver = null;
   var housekeepTimer = 0;
+  var pillRecoveryPending = false;
+  var pillRecoveryBusy = false;
 
   function clamp(v, lo, hi) {
     return Math.min(hi, Math.max(lo, v));
@@ -1433,6 +1435,7 @@
     '#' + PILL_ID + '{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;margin-left:6px;border-radius:999px;' +
     'border:1px solid var(--prism-border-popover, rgba(148,163,184,.24));background:rgba(128,138,158,.10);color:var(--foreground,inherit);' +
     'font-family:inherit;font-size:11px;font-weight:500;line-height:1;cursor:pointer;user-select:none;white-space:nowrap;' +
+    'flex:0 0 auto;min-width:0;box-sizing:border-box;' +
     'transition:background .14s ease,border-color .14s ease,opacity .14s ease;-webkit-app-region:no-drag;}\n' +
     '#' + PILL_ID + ':hover{background:rgba(102,157,246,.16);border-color:rgba(102,157,246,.48);}\n' +
     '#' + PILL_ID + ' i{width:6px;height:6px;border-radius:50%;background:var(--prism-accent,#669DF6);flex-shrink:0;box-sizing:border-box;transition:background .14s ease,border-color .14s ease;}\n' +
@@ -2073,7 +2076,13 @@
     }
     store.connected = hasBinding() || Boolean(data.connected);
     syncHostTheme();
-    mountInlinePill();
+    if (mounted) {
+      if (!pillRecoveryBusy) {
+        runGuardedPillSync();
+      }
+    } else {
+      mountInlinePill();
+    }
     renderAll();
   }
 
@@ -2227,17 +2236,180 @@
     }
   }
 
-  function mountInlinePill() {
+  var NON_MAIN_COMPOSER_SEL =
+    '[data-side-panel-composer], [data-testid="side-question-tab-content"], [data-testid="subagent-tab-composer"], [data-testid="voice-dock-composer"]';
+  var LEGACY_PILL_SLOT_SELECTORS = [
+    '[data-testid="agent-input-box"] footer',
+    '.composer-bar',
+    '.monaco-workbench .part.statusbar .right-items',
+    '.monaco-workbench .part.statusbar',
+  ];
+  var PILL_DIRECT_SLOT_SEL =
+    '.agy-composer-footer, [data-testid="agent-input-box"] footer, .composer-bar, .monaco-workbench .part.statusbar .right-items, .monaco-workbench .part.statusbar';
+  var PILL_SLOT_NODE_SEL =
+    '.agy-composer-footer, [data-testid="agent-input-box"], [data-testid="agent-input-box"] footer, .composer-bar, [data-testid="conversation-view"], [data-pane-id], #' +
+    PILL_ID +
+    ', .monaco-workbench .part.statusbar .right-items, .part.statusbar, .monaco-workbench';
+  var ARIA_HIDDEN_TARGET_SEL =
+    '[data-pane-id], [role="tabpanel"], [data-testid="conversation-view"], [data-testid="agent-input-box"], .agy-composer-footer, .composer-bar, .part.statusbar';
+  var ARIA_HIDDEN_SCOPE_SEL =
+    '[data-pane-id][aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '[role="tabpanel"][aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '[data-testid="conversation-view"][aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '[data-testid="agent-input-box"][aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '.agy-composer-footer[aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '.composer-bar[aria-hidden="true"]:not([data-aria-hidden="true"]), ' +
+    '.part.statusbar[aria-hidden="true"]:not([data-aria-hidden="true"])';
+
+  function closestSafe(el, selector) {
+    if (!el || typeof el.closest !== 'function') return null;
+    try {
+      return el.closest(selector);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function matchesSafe(el, selector) {
+    if (!el || typeof el.matches !== 'function') return false;
+    try {
+      return el.matches(selector);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function querySelectorAllSafe(root, selector) {
+    if (!root || typeof root.querySelectorAll !== 'function') return [];
+    try {
+      return root.querySelectorAll(selector) || [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function querySelectorSafe(root, selector) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    try {
+      return root.querySelector(selector);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function hasAttrSafe(el, name) {
+    if (!el) return false;
+    if (typeof el.hasAttribute === 'function') return el.hasAttribute(name);
+    if (typeof el.getAttribute === 'function') return el.getAttribute(name) !== null;
+    return false;
+  }
+
+  function hasHiddenAncestor(el) {
+    if (closestSafe(el, '[hidden]')) return true;
+    return Boolean(closestSafe(el, ARIA_HIDDEN_SCOPE_SEL));
+  }
+
+  function isEligiblePillSlot(el) {
+    if (!el) return false;
+    if (el.nodeType !== undefined && el.nodeType !== 1) return false;
+    if (el.isConnected === false) return false;
+    if (closestSafe(el, NON_MAIN_COMPOSER_SEL)) return false;
+    if (hasHiddenAncestor(el)) return false;
+    if (typeof el.checkVisibility === 'function') {
+      try {
+        if (!el.checkVisibility({ visibilityProperty: true })) return false;
+      } catch (_) {}
+    }
+    if (typeof el.getBoundingClientRect === 'function') {
+      try {
+        var rect = el.getBoundingClientRect();
+        if (!rect || rect.width <= 0 || rect.height <= 0) return false;
+        if (rect.right <= 0 || rect.bottom <= 0) return false;
+        if (W.innerWidth > 0 && W.innerHeight > 0) {
+          if (
+            Math.min(rect.bottom, W.innerHeight) <= Math.max(rect.top, 0) ||
+            Math.min(rect.right, W.innerWidth) <= Math.max(rect.left, 0)
+          ) {
+            return false;
+          }
+        }
+      } catch (_) {}
+    }
+    return true;
+  }
+
+  function resolvePillHostSlot() {
+    var candidates = querySelectorAllSafe(doc, '.agy-composer-footer');
+    var newComposer = null;
+    var fallback = null;
+    var unfocusedMain = null;
+
+    for (var i = 0; i < candidates.length; i += 1) {
+      var el = candidates[i];
+      if (!isEligiblePillSlot(el)) continue;
+
+      var pane = closestSafe(el, '[data-pane-id]');
+      var isUnfocusedPane = Boolean(pane && hasAttrSafe(pane, 'data-pane-unfocused'));
+      var convView = closestSafe(el, '[data-testid="conversation-view"]');
+
+      if (convView) {
+        if (isUnfocusedPane) {
+          if (!unfocusedMain) unfocusedMain = el;
+          continue;
+        }
+        return el;
+      }
+
+      if (isUnfocusedPane) {
+        if (!unfocusedMain) unfocusedMain = el;
+        continue;
+      }
+
+      if (closestSafe(el, '[data-testid="agent-input-box"]') && closestSafe(el, '[data-media-drop-scope]')) {
+        if (!newComposer) newComposer = el;
+        continue;
+      }
+
+      if (!fallback) fallback = el;
+    }
+
+    if (newComposer) return newComposer;
+    if (fallback) return fallback;
+    if (unfocusedMain) return unfocusedMain;
+
+    for (var s = 0; s < LEGACY_PILL_SLOT_SELECTORS.length; s += 1) {
+      var legacyCandidates = querySelectorAllSafe(doc, LEGACY_PILL_SLOT_SELECTORS[s]);
+      for (var k = 0; k < legacyCandidates.length; k += 1) {
+        if (isEligiblePillSlot(legacyCandidates[k])) return legacyCandidates[k];
+      }
+    }
+    return null;
+  }
+
+  function wantPrismPill() {
     var mode = String(cfgVal('triggerMode') || 'both');
-    var wantPill = mode === 'pill' || mode === 'both';
+    return mode === 'pill' || mode === 'both';
+  }
+
+  function mountInlinePill(preResolvedSlot) {
+    var wantPill = wantPrismPill();
     var existing = doc.getElementById(PILL_ID);
+    var existingStyle = doc.getElementById(PILL_STYLE_ID);
 
     if (!wantPill || destroyed) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (existingStyle && existingStyle.parentNode) existingStyle.parentNode.removeChild(existingStyle);
       return false;
     }
 
-    var pStyle = doc.getElementById(PILL_STYLE_ID);
+    var hostSlot = preResolvedSlot !== undefined ? preResolvedSlot : resolvePillHostSlot();
+    if (!hostSlot) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (existingStyle && existingStyle.parentNode) existingStyle.parentNode.removeChild(existingStyle);
+      return false;
+    }
+
+    var pStyle = existingStyle;
     if (!pStyle) {
       pStyle = doc.createElement('style');
       pStyle.id = PILL_STYLE_ID;
@@ -2245,18 +2417,6 @@
       (doc.head || doc.documentElement).appendChild(pStyle);
     } else if (pStyle.textContent !== PILL_CSS) {
       pStyle.textContent = PILL_CSS;
-    }
-
-    var hostSlot =
-      doc.querySelector('.agy-composer-footer') ||
-      doc.querySelector('[data-testid="agent-input-box"] footer') ||
-      doc.querySelector('.composer-bar') ||
-      doc.querySelector('.monaco-workbench .part.statusbar .right-items') ||
-      doc.querySelector('.monaco-workbench .part.statusbar');
-
-    if (!hostSlot) {
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-      return false;
     }
 
     if (existing && existing.dataset && existing.dataset.prismLazyStub === '1') {
@@ -2303,9 +2463,158 @@
     return true;
   }
 
-  function positionTriggersAndSheet() {
+  function isPillStale(preResolvedSlot) {
+    if (destroyed || !mounted) return false;
+    var mode = String(cfgVal('triggerMode') || 'both');
+    var wantPill = mode === 'pill' || mode === 'both';
+    var pill = doc.getElementById(PILL_ID);
+    if (!wantPill) {
+      return Boolean(pill || doc.getElementById(PILL_STYLE_ID));
+    }
+    var slot = preResolvedSlot !== undefined ? preResolvedSlot : resolvePillHostSlot();
+    if (!slot) {
+      if (pill) return true;
+      if (doc.getElementById(PILL_STYLE_ID)) return true;
+      if (mode === 'pill' && els.orb && els.orb.hidden) return true;
+      return false;
+    }
+    if (!doc.getElementById(PILL_STYLE_ID)) return true;
+    if (!pill || !pill.isConnected || pill.parentNode !== slot) return true;
+    if (pill.dataset && pill.dataset.prismLazyStub === '1') return true;
+    if (mode === 'pill' && els.orb && !els.orb.hidden) return true;
+    return false;
+  }
+
+  function syncPillRecovery(preResolvedSlot) {
+    if (destroyed || !mounted) return false;
+    var pillMounted = mountInlinePill(preResolvedSlot);
+    var mode = String(cfgVal('triggerMode') || 'both');
+    var showOrb = mode === 'corner' || mode === 'both' || (mode === 'pill' && !pillMounted);
+    var prevOrbHidden = els.orb ? Boolean(els.orb.hidden) : true;
+    var nextOrbHidden = !showOrb;
+    if (els.orb && prevOrbHidden !== nextOrbHidden) {
+      els.orb.hidden = nextOrbHidden;
+    }
+    var orbNeedsInitPos = Boolean(showOrb && els.orb && (!els.orb.style || (!els.orb.style.left && !els.orb.style.right)));
+    if (!ui.open && (prevOrbHidden !== nextOrbHidden || orbNeedsInitPos)) {
+      positionTriggersAndSheet(preResolvedSlot);
+    }
+    return pillMounted;
+  }
+
+  function isInsidePrismOwnUi(node) {
+    if (!node) return false;
+    try {
+      if (els.root && typeof els.root.contains === 'function' && els.root.contains(node)) return true;
+    } catch (_) {}
+    var el = node.nodeType === 1 ? node : node.parentNode;
+    return Boolean(
+      closestSafe(
+        el,
+        '#' + ROOT_ID + ', #agy-prism-stage, #agy-prism-intro-overlay, #agy-prism-inspector-overlay, #agy-prism-inspector-hud'
+      )
+    );
+  }
+
+  function nodeHasPillSlotInterest(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.id === PILL_ID || node.id === PILL_STYLE_ID) return true;
+    if (matchesSafe(node, PILL_SLOT_NODE_SEL)) return true;
+    if (querySelectorSafe(node, PILL_SLOT_NODE_SEL)) return true;
+    return false;
+  }
+
+  function isMutationRelevantForPill(mutations) {
+    if (destroyed || !mounted || !wantPrismPill()) return false;
+    var pill = doc.getElementById(PILL_ID);
+    if (pill && pill.isConnected === false) return true;
+    if (!mutations || !mutations.length) return false;
+
+    for (var i = 0; i < mutations.length; i += 1) {
+      var m = mutations[i];
+      if (!m || !m.target) continue;
+      if (isInsidePrismOwnUi(m.target)) continue;
+
+      if (m.target === doc.head) {
+        if (pill && !doc.getElementById(PILL_STYLE_ID)) return true;
+        if (m.removedNodes) {
+          for (var hIdx = 0; hIdx < m.removedNodes.length; hIdx += 1) {
+            var hn = m.removedNodes[hIdx];
+            if (hn && hn.id === PILL_STYLE_ID) return true;
+          }
+        }
+        continue;
+      }
+
+      if (m.type === 'attributes') {
+        if (m.attributeName === 'data-pane-unfocused') return true;
+        if (m.attributeName === 'hidden') {
+          if (matchesSafe(m.target, PILL_DIRECT_SLOT_SEL) || nodeHasPillSlotInterest(m.target)) return true;
+        }
+        if (m.attributeName === 'aria-hidden') {
+          if (matchesSafe(m.target, ARIA_HIDDEN_TARGET_SEL) && !hasAttrSafe(m.target, 'data-aria-hidden')) return true;
+        }
+        continue;
+      }
+
+      if (m.type === 'childList') {
+        if (!pill && closestSafe(m.target, PILL_DIRECT_SLOT_SEL)) return true;
+        if (m.removedNodes && m.removedNodes.length) {
+          for (var rIdx = 0; rIdx < m.removedNodes.length; rIdx += 1) {
+            var rn = m.removedNodes[rIdx];
+            if (nodeHasPillSlotInterest(rn)) return true;
+          }
+        }
+        if (m.addedNodes && m.addedNodes.length) {
+          for (var aIdx = 0; aIdx < m.addedNodes.length; aIdx += 1) {
+            var an = m.addedNodes[aIdx];
+            if (nodeHasPillSlotInterest(an)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  function runGuardedPillSync(preResolvedSlot) {
+    if (destroyed || !mounted || pillRecoveryBusy) return false;
+    pillRecoveryBusy = true;
+    try {
+      return syncPillRecovery(preResolvedSlot);
+    } finally {
+      if (!destroyed && mounted && (!els.root || !els.root.isConnected || !doc.getElementById(STYLE_ID))) {
+        heal();
+      }
+      try {
+        if (domObserver && typeof domObserver.takeRecords === 'function') {
+          domObserver.takeRecords();
+        }
+      } catch (_) {}
+      pillRecoveryBusy = false;
+    }
+  }
+
+  function schedulePillRecovery() {
+    if (destroyed || !mounted || pillRecoveryPending || pillRecoveryBusy) return;
+    pillRecoveryPending = true;
+    var flush = function () {
+      pillRecoveryPending = false;
+      if (destroyed || !mounted || pillRecoveryBusy) return;
+      var slot = wantPrismPill() ? resolvePillHostSlot() : null;
+      if (!isPillStale(slot)) return;
+      runGuardedPillSync(slot);
+    };
+    if (typeof Promise === 'function') {
+      Promise.resolve().then(flush);
+    } else {
+      setTimeout(flush, 0);
+    }
+  }
+
+  function positionTriggersAndSheet(preResolvedSlot) {
     if (!els.orb || !els.sheet) return;
-    var pillMounted = mountInlinePill();
+    var hasPreSlot = preResolvedSlot === null || (preResolvedSlot && preResolvedSlot.nodeType === 1);
+    var pillMounted = mountInlinePill(hasPreSlot ? preResolvedSlot : undefined);
     var mode = String(cfgVal('triggerMode') || 'both');
     var showOrb = mode === 'corner' || mode === 'both' || (mode === 'pill' && !pillMounted);
     els.orb.hidden = !showOrb;
@@ -3767,9 +4076,7 @@
       stopHousekeepTimer();
       return;
     }
-    var mode = String(cfgVal('triggerMode') || 'both');
-    var wantPill = mode === 'pill' || mode === 'both';
-    if (!wantPill) {
+    if (!wantPrismPill()) {
       stopHousekeepTimer();
       return;
     }
@@ -3779,14 +4086,15 @@
           stopHousekeepTimer();
           return;
         }
-        var curMode = String(cfgVal('triggerMode') || 'both');
-        var curWantPill = curMode === 'pill' || curMode === 'both';
-        if (!curWantPill) {
+        if (!wantPrismPill()) {
           stopHousekeepTimer();
           return;
         }
-        if (!els.root.isConnected || !doc.getElementById(STYLE_ID) || !doc.getElementById(PILL_ID)) {
+        if (!els.root || !els.root.isConnected || !doc.getElementById(STYLE_ID)) {
           heal();
+        } else {
+          var slot = resolvePillHostSlot();
+          if (isPillStale(slot)) runGuardedPillSync(slot);
         }
       }, 8000);
     }
@@ -3825,16 +4133,45 @@
     renderAll();
 
     listen(W, 'keydown', handleWindowKeyDown, true);
-    listen(W, 'resize', positionTriggersAndSheet);
+    listen(W, 'resize', function () {
+      positionTriggersAndSheet();
+    });
+    var handleInteractionForPill = function (e) {
+      if (destroyed || !mounted || !wantPrismPill()) return;
+      if (e && e.target && isInsidePrismOwnUi(e.target)) return;
+      schedulePillRecovery();
+    };
+    listen(doc, 'focusin', handleInteractionForPill, true);
+    listen(doc, 'pointerdown', handleInteractionForPill, true);
 
     if (W.MutationObserver) {
-      domObserver = new MutationObserver(function () {
-        if (destroyed) return;
-        if (!els.root.isConnected || !doc.getElementById(STYLE_ID)) heal();
+      domObserver = new MutationObserver(function (mutations) {
+        if (destroyed || !mounted) return;
+        if (!els.root || !els.root.isConnected || !doc.getElementById(STYLE_ID)) {
+          heal();
+          try {
+            if (domObserver && typeof domObserver.takeRecords === 'function') domObserver.takeRecords();
+          } catch (_) {}
+          return;
+        }
+        if (pillRecoveryBusy) return;
+        if (isMutationRelevantForPill(mutations)) {
+          schedulePillRecovery();
+        }
       });
       try {
-        domObserver.observe(doc.body, { childList: true });
+        domObserver.observe(doc.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-pane-unfocused', 'hidden', 'aria-hidden'],
+        });
       } catch (_) {}
+      if (doc.head) {
+        try {
+          domObserver.observe(doc.head, { childList: true });
+        } catch (_) {}
+      }
 
       themeObserver = new MutationObserver(function () {
         if (destroyed) return;
@@ -3890,6 +4227,8 @@
   function destroy() {
     if (destroyed) return { installed: false };
     destroyed = true;
+    pillRecoveryPending = false;
+    pillRecoveryBusy = false;
     clearLazyKeepAlive();
     clearThumbBlobCache();
     thumbIo = null;

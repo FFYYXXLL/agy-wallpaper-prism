@@ -6,6 +6,19 @@
 
 ## 简体中文更新日志
 
+### `v2.4.2` — 输入栏 `#agy-prism-pill` 重挂载恢复、多窗格活跃跟随与零空转观测加固
+
+- **致谢 [`@zmzwynzj`](https://github.com/zmzwynzj)（PR `#15`）**：感谢指出面板关闭态下 React 重建输入栏导致 `#agy-prism-pill` / `#agy-prism-pill-css` 丢失与多窗格输入栏跟随问题并提出初始修复方向；本版本基于该方向完成了全链路工程加固与自动化回归验证。
+- **统一过滤槽位解析与多窗格活跃跟随（`src/host/panel-inject.js`）**：
+  - `resolvePillHostSlot()` 直接查询 `.agy-composer-footer`（不再强依赖 `> div:first-child`），并按「活跃对话窗格 > 新建对话输入栏 > 主输入栏兜底 > 非活跃对话窗格」优先级选择目标槽位；所有 4 个 legacy 兜底选择器均纳入同一套 `isEligiblePillSlot()` 校验，彻底阻止误挂到离屏 `#ide-workbench-probe`（`left: -9999px`）或 `nonMain`（侧栏 / 问题标签 / 子代理 / 语音坞）输入栏。
+  - 仅在 `window.innerWidth > 0 && window.innerHeight > 0` 时执行视口相交裁剪，防止最小化/零视口（`0×0`）窗口误删或错移已有胶囊；并增加 `closestSafe()` / `matchesSafe()` / `querySelectorAllSafe()` 保护兼容 `MockNode` VM 环境。
+  - `PILL_CSS` 补充 `flex:0 0 auto;min-width:0;box-sizing:border-box;` 防止窄输入栏内胶囊被压缩。
+- **零空转恢复状态机与过滤型 `MutationObserver`（`src/host/panel-inject.js`）**：
+  - `mountInlinePill()` 在确认 `hostSlot` 存在后才注入 `#agy-prism-pill-css`，并在无槽位视图自动清理残留样式；`isPillStale()` 在 Home / 无槽位视图保持 `false`（`0` 样式空转），同时在 `triggerMode === 'pill'` 重新挂回含胶囊的缓存脱离 footer 时准确隐藏兜底角标。
+  - 新增 `syncPillRecovery()` 与微任务合并 `schedulePillRecovery()`：恢复完成后通过 `domObserver.takeRecords()` 消费自产变更消除重复触发，且在 Quick Prism 浮窗打开期间（`ui.open === true`）绝不重算移动 `els.sheet`；同步升级 `syncHousekeepTimer()` 与 `ingestState()` 对齐兜底角标显隐。
+  - `domObserver` 监听 `doc.body`（`childList` / `subtree` / `attributes: ['data-pane-unfocused', 'hidden', 'aria-hidden']`）与 `doc.head`（`childList`），并通过 `isMutationRelevantForPill()` 过滤 Prism 自身 UI 及流式对话文本/节点增量（流式输出期 `0` 次强制 `getBoundingClientRect()` 布局读取），搭配捕获级 `focusin` / `pointerdown` 监听与 `destroy()` 微任务防复活清理。
+- **自动化回归测试覆盖（`test/verify-all.mjs`）**：强化 `panel.js` 加载后所有 `#agy-prism-pill` 位置与可视区断言，新增无头 Chromium E2E 套件 **`S3-13`** 完整覆盖 lazy-stub 交接、面板关/开双态 footer 重挂载与 `els.sheet` 零位移、`#agy-prism-pill-css` 丢失自愈、多窗格 `data-pane-unfocused`/`hidden`/`aria-hidden` 切换与 `nonMain`/离屏排除、Home 无槽位零空转、缓存脱离 footer 重挂隐藏角标、`0×0` 零视口防护、120 批异步流式输出 `0` 布局读取压力测试及 `destroy()` 防复活。
+
 ### `v2.4.1` — 可选自定义开场动画（支持 Wallpaper 动态壁纸与自定义视频）及文档全面翻新
 
 - **新特性：可选自定义开场动画（Opening Animation，默认关闭）**
@@ -76,6 +89,18 @@
 ---
 
 ## English Changelog
+
+### `v2.4.2` — Composer `#agy-prism-pill` Remount Recovery, Active Multi-Pane Following & Zero-Churn Observer Hardening
+
+- **Credits [`@zmzwynzj`](https://github.com/zmzwynzj) (PR `#15`)**: Thank you for surfacing the closed-popover `.agy-composer-footer` remount loss & multi-pane composer following issue and proposing the initial direction; `v2.4.2` ships the hardened, zero-churn implementation with full headless E2E coverage.
+- **Unified Filtered Slot Resolution & Multi-Pane Following (`src/host/panel-inject.js`)**:
+  - `resolvePillHostSlot()` queries `.agy-composer-footer` directly (removing fragile `> div:first-child` assumptions) and prioritizes active conversation panes > new composer > main fallback > unfocused conversation panes. All 4 legacy fallback selectors pass through the same `isEligiblePillSlot()` filter, eliminating offscreen `#ide-workbench-probe` (`left: -9999px`) and `nonMain` (side-panel / side-question / subagent / voice-dock) misplacements.
+  - Guards viewport intersection checks with `window.innerWidth > 0 && window.innerHeight > 0` so minimized `0×0` windows never drop or relocate the pill; adds safe `closest`/`matches`/`querySelectorAll` wrappers for VM `MockNode` compatibility and `flex:0 0 auto;min-width:0;box-sizing:border-box;` in `PILL_CSS`.
+- **Zero-Churn Recovery & Filtered `MutationObserver` (`src/host/panel-inject.js`)**:
+  - `mountInlinePill()` resolves `hostSlot` before injecting `#agy-prism-pill-css` and cleans up orphaned pill stylesheets when no slot exists; `isPillStale()` returns `false` on Home / no-slot views (`0` style/layout churn) and detects stale fallback corner orbs when cached detached footers containing `#agy-prism-pill` re-attach under `triggerMode === 'pill'`.
+  - Added `syncPillRecovery()` and microtask-coalesced `schedulePillRecovery()` that drain self-mutations via `domObserver.takeRecords()`, preserve `els.sheet` geometry while `ui.open === true`, and align `syncHousekeepTimer()` and `ingestState()` with fallback orb visibility.
+  - `domObserver` watches `doc.body` (`childList`, `subtree`, `attributes: ['data-pane-unfocused', 'hidden', 'aria-hidden']`) and `doc.head` (`childList`) with `isMutationRelevantForPill()` filtering out Prism-owned UI and unrelated streaming prose mutations (`0` forced `getBoundingClientRect()` layout reads during streaming), paired with capture `focusin`/`pointerdown` listeners and safe `destroy()` cancellation.
+- **Regression Test Coverage (`test/verify-all.mjs`)**: Strengthened post-`panel.js` checks to assert `.agy-composer-footer #agy-prism-pill` containment and on-screen visibility, and added Headless Chromium E2E suite **`S3-13`** covering lazy-stub handoff, closed/open footer remount with `0` sheet moves, pill CSS recovery, multi-pane `data-pane-unfocused`/`hidden`/`aria-hidden` switching, `nonMain` & offscreen exclusion, Home `!slot` zero-churn, cached detached footer fallback-orb hide, `0×0` zero-viewport guard, 120-tick async streaming zero-layout-read stress test, and pending-microtask `destroy()` safety.
 
 ### `v2.4.1` — Optional Customizable Opening Animation (Wallpaper Engine & Custom Video) & Documentation Refresh
 
