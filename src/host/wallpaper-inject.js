@@ -331,16 +331,19 @@
   // Verified Antigravity 2.0 / 2.34.0 / 2.35.1 Hub + VS Code Workbench Selectors
   // Explicit exclusions protect sibling plugins and modal/menu/popover overlays.
   var SIBLING_EXCLUDE =
-    ':not(#gemini-neko-pet-root):not(#gemini-neko-observer-modal):not(#gemini-neko-stats-bar):not(#ag-context-meter):not(#ag-usage-monitor-capsule):not(#ag-usage-monitor-portal):not(#deck-metrics-strip):not(#agy-prism-popover):not(#' +
+    ':not(#gemini-neko-pet-root):not(#gemini-neko-observer-modal):not(#gemini-neko-stats-bar):not(#ag-context-meter):not(#ag-usage-monitor-capsule):not(#ag-usage-monitor-portal):not(#deck-metrics-strip):not(#agy-prism-popover):not(#agy-prism-studio-modal):not(#__open-sea-skin__):not(#__open-sea-skin-btn__):not(#__open-sea-skin-panel__):not(#' +
     STAGE_ID +
     '):not(#' +
     WCO_PILL_ID +
     '):not(#' +
     TOPBAR_PILLS_ID +
-    '):not(#' + INTRO_OVERLAY_ID + '):not(#agy-prism-inspector-overlay):not(#agy-prism-inspector-hud):not(.settings-modal-backdrop):not(.settings-modal-container):not([data-testid="modal-backdrop"]):not([data-testid="media-modal"]):not(.agy-dialog):not([role="dialog"]):not([role="alertdialog"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"])';
+    '):not(#' + INTRO_OVERLAY_ID + '):not(#agy-prism-inspector-overlay):not(#agy-prism-inspector-hud):not(.settings-modal-backdrop):not(.settings-modal-container):not([data-testid="modal-backdrop"]):not([data-testid="media-modal"]):not(.agy-dialog):not([data-shortcut-modal="settings"]):not([role="dialog"]):not([role="alertdialog"]):not([role="menu"]):not([role="listbox"]):not([role="tooltip"])';
 
   var SIBLING_DESCENDANT_EXCLUDE =
     ':not(#agy-prism-pill):not(#agy-prism-pill *)' +
+    ':not(#agy-prism-studio-modal):not(#agy-prism-studio-modal *)' +
+    ':not(#__open-sea-skin-btn__):not(#__open-sea-skin-btn__ *)' +
+    ':not(#__open-sea-skin-panel__):not(#__open-sea-skin-panel__ *)' +
     ':not(#gemini-neko-pet-root):not(#gemini-neko-pet-root *)' +
     ':not(#gemini-neko-observer-modal):not(#gemini-neko-observer-modal *)' +
     ':not(#gemini-neko-stats-bar):not(#gemini-neko-stats-bar *)' +
@@ -357,7 +360,8 @@
     ':not(#antigravity\\.agentSidePanelInputBox):not(#antigravity\\.agentSidePanelInputBox *)' +
     ':not([data-testid="agent-input-box"]):not([data-testid="agent-input-box"] *)' +
     ':not(.surface-composer-card):not(.surface-composer-card *)' +
-    ':not(.agy-composer):not(.agy-composer *)';
+    ':not(.agy-composer):not(.agy-composer *)' +
+    ':not([data-composer-card]):not([data-composer-card] *)';
 
   var TYPO_PROTECT_EX = ':not(pre, pre *, code, code *, .monaco-editor, .monaco-editor *, .xterm, .xterm *, svg, svg *)';
 
@@ -2079,6 +2083,16 @@
   function detectHostTheme() {
     var root = doc.documentElement;
     var body = doc.body;
+    // DeepSeek Harness (DSH) native dark/light attribute (`body[data-ds-dark-theme]`)
+    var isDshHost = Boolean(
+      W.__DSH_WALLPAPER_PRISM__ ||
+      (root && root.getAttribute('data-prism-host') === 'dsh') ||
+      (root && root.hasAttribute('data-ds-theme-source')) ||
+      (body && body.hasAttribute('data-ds-dark-theme'))
+    );
+    if (isDshHost && body) {
+      return body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light';
+    }
     var LIGHT = ['light', 'theme-light', 'light-theme', 'vscode-light', 'vscode-high-contrast-light'];
     var DARK = ['dark', 'theme-dark', 'dark-theme', 'vscode-dark', 'vscode-high-contrast'];
     if (hasAnyClass(body, LIGHT) || hasAnyClass(root, LIGHT)) return 'light';
@@ -2088,7 +2102,7 @@
     if (dt.indexOf('dark') >= 0) return 'dark';
     try {
       var target = body || root;
-      var fgRaw = getComputedStyle(target).getPropertyValue('--foreground').trim() || getComputedStyle(target).color;
+      var fgRaw = getComputedStyle(target).getPropertyValue('--foreground').trim() || getComputedStyle(target).getPropertyValue('--dsw-alias-label-primary').trim() || getComputedStyle(target).color;
       var fg = parseCssColor(fgRaw);
       if (fg && fg[3] > 0.4) return relLum(fg) > 0.45 ? 'dark' : 'light';
     } catch (_) {}
@@ -4681,43 +4695,43 @@
     var TYPO_SPECS = [
       {
         id: 'topbar',
-        scope: ':is([data-testid="title-menu-bar"], .monaco-workbench .part.titlebar)',
+        scope: ':is([data-testid="title-menu-bar"], .monaco-workbench .part.titlebar, header[data-window-drag])',
         extraEx: DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'sidebar',
-        scope: ':is([data-testid="sidebar-split"] > div:first-child, .agy-sidebar, aside[data-side-panel-body]:not(.agy-sheet *):not([data-testid="aux-pane-split"] *), .monaco-workbench .part.activitybar, .monaco-workbench .part.sidebar)',
+        scope: ':is([data-testid="sidebar-split"] > div:first-child, .agy-sidebar, aside[data-side-panel-body]:not(.agy-sheet *):not([data-testid="aux-pane-split"] *), .monaco-workbench .part.activitybar, .monaco-workbench .part.sidebar, #root div:has(> [data-shell-overlay]) > :first-child)',
         extraEx: DIALOG_DESCENDANT_EXCLUDE,
         hasFs: false,
       },
       {
         id: 'workspace',
-        scope: ':is([data-testid="aux-pane-split"] > :is(div, main, section):first-child, .agy-shell > main, .monaco-workbench .part.editor > .content, .monaco-workbench .part.panel)',
+        scope: ':is([data-testid="aux-pane-split"] > :is(div, main, section):first-child, .agy-shell > main, .monaco-workbench .part.editor > .content, .monaco-workbench .part.panel, #root div:has(> [data-shell-overlay]) > :nth-child(2))',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'card',
-        scope: ':is(.agy-takeover-card, [data-testid="customization-card"], .agy-spotlight-card, [data-testid="marketplace-bundles-banner"], .surface-opaque.bg-background, [data-testid="plugin-detail"], .agy-callout, [data-testid="ask-question-option"], [data-testid="permission-target-editor"])',
+        scope: ':is(.agy-takeover-card, [data-testid="customization-card"], .agy-spotlight-card, [data-testid="marketplace-bundles-banner"], .surface-opaque.bg-background, [data-testid="plugin-detail"], .agy-callout, [data-testid="ask-question-option"], [data-testid="permission-target-editor"], [data-global-panel] [class*="card" i])',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'assistantBubble',
-        scope: ':is([data-testid="planner-response-text"], [data-testid="agent-response"], .msg-agent, [data-testid="artifact-card"], .artifact-card, [data-testid="changed-files-card-header"], .files-changed-header, [data-testid="changed-files-card"])',
+        scope: ':is([data-testid="planner-response-text"], [data-testid="agent-response"], .msg-agent, [data-testid="artifact-card"], .artifact-card, [data-testid="changed-files-card-header"], .files-changed-header, [data-testid="changed-files-card"], [data-chat-flow-kind="assistant"], [data-step-process])',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'userBubble',
-        scope: ':is([data-testid="user-message-bubble"], .agy-user-bubble, .msg-user)',
+        scope: ':is([data-testid="user-message-bubble"], .agy-user-bubble, .msg-user, [data-chat-flow-kind="user"] [class*="_bubble_"])',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'codeBlock',
-        scope: ':is(pre, .code-block, .md-code-block, code:not(pre code), .agy-md-table, .md-table-frame)',
+        scope: ':is(pre, .code-block, .md-code-block, code:not(pre code), .agy-md-table, .md-table-frame, [data-diff], [data-read], [data-terminal])',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
         protectEx: ':not(svg, svg *)',
@@ -4731,19 +4745,19 @@
       },
       {
         id: 'composer',
-        scope: ':is(#antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer)',
+        scope: ':is(#antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer, [data-composer-card])',
         extraEx: DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'rightPane',
-        scope: ':is([data-testid="aux-pane-split"] > :is(div, aside, section):last-child:not(:first-child):not([hidden]):not([aria-hidden="true"]), .monaco-workbench .part.auxiliarybar, [data-side-panel-strip]:not([data-testid="aux-pane-split"] *), .agy-sheet [data-side-panel-body]:not([data-testid="aux-pane-split"] *))',
+        scope: ':is([data-testid="aux-pane-split"] > :is(div, aside, section):last-child:not(:first-child):not([hidden]):not([aria-hidden="true"]), .monaco-workbench .part.auxiliarybar, [data-side-panel-strip]:not([data-testid="aux-pane-split"] *), .agy-sheet [data-side-panel-body]:not([data-testid="aux-pane-split"] *), [data-rightbar-col] [data-dockkit-host="dock"], [data-dockkit-float])',
         extraEx: COMPOSER_DESCENDANT_EXCLUDE + DIALOG_DESCENDANT_EXCLUDE,
         hasFs: true,
       },
       {
         id: 'popover',
-        scope: ':is(' + SOLID_POPOVERS.join(', ') + ')',
+        scope: ':is(' + SOLID_POPOVERS.join(', ') + ', [data-shortcut-modal="settings"])',
         extraEx: '',
         hasFs: true,
       },
@@ -4778,6 +4792,243 @@
           : '')
       );
     }
+
+    // 8. DeepSeek Harness (DSH 0.2.x Desktop Linux Wayland CSD / macOS / Windows / Web) 12-Region Skin Layer
+    var DSH_GW = GW + '[data-prism-host="dsh"]';
+    var DSH_GG = GG + '[data-prism-host="dsh"]';
+    var DSH_FRAME = '#root div:has(> [data-shell-overlay])';
+    var DSH_IS_NATIVE_CODE = String(cfg.codeReadabilityMode || 'translucent') === 'native';
+    var dshRules = [
+      // Token mapping onto DSH --dsw-* design system variables
+      DSH_GW + ' body {',
+      '  background: transparent !important;',
+      '  isolation: isolate;',
+      '  --dsw-alias-bg-base: transparent !important;',
+      '  --dsw-alias-bg-layer-1: var(--prism-surface-card) !important;',
+      '  --dsw-alias-bg-layer-2: var(--prism-surface-chat) !important;',
+      '  --dsw-alias-bg-layer-3: var(--prism-surface-card) !important;',
+      '  --dsw-alias-bg-module-platform: var(--prism-surface-card) !important;',
+      '  --dsw-alias-bg-multi-select: var(--prism-surface-selected) !important;',
+      '  --dsw-alias-bg-overlay: var(--prism-surface-popover) !important;',
+      '  --dsw-menu-surface-fill: var(--prism-surface-popover) !important;',
+      '  --dsw-specific-menu: var(--prism-surface-popover) !important;',
+      '  --dsw-specific-sidebar-fill: transparent !important;',
+      '  --dsw-specific-input-major: var(--prism-surface-composer) !important;',
+      '  --dsw-specific-bubble: var(--prism-surface-bubble-user) !important;',
+      '  --dsw-alias-border-l1: var(--prism-border-hairline) !important;',
+      '  --dsw-alias-border-l2: var(--prism-border-card) !important;',
+      '  --dsw-alias-border-l3: var(--prism-border-hairline) !important;',
+      '  --dsw-alias-border-l4: var(--prism-border-hairline) !important;',
+      '  --dsh-scrollbar-thumb: var(--prism-scroll-thumb) !important;',
+      '  --dsh-scrollbar-thumb-hover: var(--prism-scroll-thumb-hover) !important;',
+      (cfg.colorScheme !== 'host-native'
+        ? '  --dsw-alias-label-primary: var(--prism-fg) !important;\n' +
+          '  --dsw-alias-label-secondary: var(--prism-fg-2) !important;\n' +
+          '  --dsw-alias-label-tertiary: var(--prism-fg-muted) !important;\n' +
+          '  --dsw-alias-label-caption: var(--prism-fg-faint) !important;\n' +
+          '  --dsw-alias-brand-primary: var(--prism-accent) !important;'
+        : ''),
+      '}',
+      // Hollow AppFrame outer shell & inner structural wrappers so columns never double-compound alpha
+      DSH_GW + ' ' + DSH_FRAME + ',',
+      DSH_GW + ' ' + DSH_FRAME + '::before,',
+      DSH_GW + ' ' + DSH_FRAME + ' > [data-shell-bottom],',
+      DSH_GW + ' [data-slot="sidebar"],',
+      DSH_GW + ' [data-slot="main.conversation"],',
+      DSH_GW + ' [data-slot="conversation.session"],',
+      DSH_GW + ' [data-slot="main.conversation"] [data-phase="hero"],',
+      DSH_GW + ' [data-slot="main.conversation"] [data-phase="active"],',
+      DSH_GW + ' [data-slot="main.conversation"] [data-phase="settling"],',
+      DSH_GW + ' [data-rightbar-col],',
+      DSH_GW + ' [data-rightbar-col] [data-dockkit-host="dock"] > [data-dockkit-content] {',
+      '  background: transparent !important;',
+      '  background-color: transparent !important;',
+      '  background-image: none !important;',
+      '}',
+      // Region 1: Topbar (`header[data-window-drag]`)
+      DSH_GW + ' header[data-window-drag] {',
+      '  background-color: var(--prism-bg-topbar, var(--prism-surface-topbar, transparent)) !important;',
+      '  background-image: var(--prism-sheen-topbar, none) !important;',
+      '  backdrop-filter: var(--prism-topbar-backdrop, none) !important;',
+      '  -webkit-backdrop-filter: var(--prism-topbar-backdrop, none) !important;',
+      '  border-bottom: var(--prism-bw-topbar-bottom, 0px) solid var(--prism-border-topbar, transparent) !important;',
+      '}',
+      // Region 2: Window controls leading seat (`[data-shell-leading]`)
+      DSH_GW + ' [data-shell-leading] {',
+      '  background-color: var(--prism-surface-wco, transparent) !important;',
+      '  backdrop-filter: var(--prism-wco-backdrop, none) !important;',
+      '  -webkit-backdrop-filter: var(--prism-wco-backdrop, none) !important;',
+      '  border-radius: var(--prism-r-wco, 10px) !important;',
+      '}',
+      // Region 3: Left Sidebar column (uses ::before carrier to never trap position:fixed menus/tooltips)
+      DSH_GW + ' ' + DSH_FRAME + ' > :first-child {',
+      '  position: relative !important;',
+      '  background: transparent !important;',
+      '  background-image: none !important;',
+      '  backdrop-filter: none !important;',
+      '  -webkit-backdrop-filter: none !important;',
+      '  border-right: var(--prism-bw-sidebar-right, 1px) solid var(--prism-border-sidebar, var(--prism-border-hairline)) !important;',
+      '}',
+      DSH_GW + ' ' + DSH_FRAME + ' > :first-child::before {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 0;',
+      '  z-index: 0;',
+      '  pointer-events: none;',
+      '  border-radius: inherit;',
+      '  background-color: var(--prism-surface-sidebar) !important;',
+      '  background-image: var(--prism-sheen-sidebar, var(--prism-sheen)) !important;',
+      '  backdrop-filter: var(--prism-sidebar-backdrop) !important;',
+      '  -webkit-backdrop-filter: var(--prism-sidebar-backdrop) !important;',
+      '}',
+      DSH_GW + ' ' + DSH_FRAME + ' > :first-child > * {',
+      '  position: relative;',
+      '  z-index: 1;',
+      '}',
+      // Region 4: Center Workspace column (::before carrier so portalled/fixed children are never trapped)
+      DSH_GW + ' ' + DSH_FRAME + ' > :nth-child(2) {',
+      '  position: relative !important;',
+      '  background: transparent !important;',
+      '  background-image: none !important;',
+      '  backdrop-filter: none !important;',
+      '  -webkit-backdrop-filter: none !important;',
+      '}',
+      DSH_GW + ' ' + DSH_FRAME + ' > :nth-child(2)::before {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 0;',
+      '  z-index: 0;',
+      '  pointer-events: none;',
+      '  border-radius: inherit;',
+      '  background-color: var(--prism-surface-chat) !important;',
+      '  background-image: var(--prism-sheen-workspace, none) !important;',
+      '  backdrop-filter: var(--prism-workspace-backdrop, none) !important;',
+      '  -webkit-backdrop-filter: var(--prism-workspace-backdrop, none) !important;',
+      '}',
+      DSH_GW + ' ' + DSH_FRAME + ' > :nth-child(2) > * {',
+      '  position: relative;',
+      '  z-index: 1;',
+      '}',
+      // Region 5: User Message Bubble
+      DSH_GW + ' [data-chat-flow-kind="user"] [class*="_bubble_"] {',
+      '  background-color: var(--prism-surface-bubble-user) !important;',
+      '  background-image: var(--prism-sheen-bubble-user, var(--prism-sheen)) !important;',
+      '  backdrop-filter: var(--prism-bubble-user-backdrop, none) !important;',
+      '  -webkit-backdrop-filter: var(--prism-bubble-user-backdrop, none) !important;',
+      '  border-style: solid !important;',
+      '  border-color: var(--prism-border-bubble-user, var(--prism-border-card)) !important;',
+      '  border-width: var(--prism-bw-bubble-user-top, 1px) var(--prism-bw-bubble-user-right, 1px) var(--prism-bw-bubble-user-bottom, 1px) var(--prism-bw-bubble-user-left, 1px) !important;',
+      '  border-radius: var(--prism-r-bubble-user, var(--dsw-radius-xl, 16px)) !important;',
+      '  box-shadow: var(--prism-box-shadow-bubble-user, none) !important;',
+      '}',
+      // Region 6: Assistant Reply & Reasoning / Step Process Cards
+      DSH_GW + ' :is([data-step-process], [data-variant="think"]) {',
+      '  background-color: var(--prism-surface-bubble-assistant, transparent) !important;',
+      '  background-image: var(--prism-sheen-bubble-assistant, none) !important;',
+      '  backdrop-filter: var(--prism-bubble-assistant-backdrop, none) !important;',
+      '  -webkit-backdrop-filter: var(--prism-bubble-assistant-backdrop, none) !important;',
+      '  border-radius: var(--prism-r-bubble-assistant, 12px) !important;',
+      '}',
+      // Region 7: Code Blocks, Diffs & Terminals (single-plate rule; Shiki syntax colors untouched)
+      DSH_GW + ' [data-slot="main.conversation"] {',
+      (DSH_IS_NATIVE_CODE
+        ? ''
+        : '  --dsw-alias-markdown-code-block: var(--prism-surface-code) !important;\n' +
+          '  --dsw-alias-markdown-code-block-banner: var(--prism-surface-code) !important;'),
+      '}',
+      (DSH_IS_NATIVE_CODE
+        ? ''
+        : DSH_GW + ' :is(.md-code-block, [data-diff], [data-read], [data-search], [data-terminal]) {\n' +
+          '  background-color: var(--prism-surface-code) !important;\n' +
+          '  backdrop-filter: var(--prism-code-backdrop, none) !important;\n' +
+          '  -webkit-backdrop-filter: var(--prism-code-backdrop, none) !important;\n' +
+          '  border-style: solid !important;\n' +
+          '  border-color: var(--prism-border-code, var(--prism-border-card)) !important;\n' +
+          '  border-width: var(--prism-bw-code-top, 1px) var(--prism-bw-code-right, 1px) var(--prism-bw-code-bottom, 1px) var(--prism-bw-code-left, 1px) !important;\n' +
+          '  border-radius: var(--prism-r-code, 12px) !important;\n' +
+          '  box-shadow: var(--prism-box-shadow-code, none) !important;\n' +
+          '}\n' +
+          DSH_GW + ' .md-code-block :is(pre, code) {\n' +
+          '  background: transparent !important;\n' +
+          '  backdrop-filter: none !important;\n' +
+          '  -webkit-backdrop-filter: none !important;\n' +
+          '}'),
+      // Region 10: Composer Card (`[data-composer-card]`, ::before carrier so [data-composer-overlay] menus never trap fixed positioning!)
+      DSH_GW + ' [data-composer-card] {',
+      '  position: relative !important;',
+      '  z-index: 1;',
+      '  background: transparent !important;',
+      '  background-color: transparent !important;',
+      '  background-image: none !important;',
+      '  backdrop-filter: none !important;',
+      '  -webkit-backdrop-filter: none !important;',
+      '  border-style: solid !important;',
+      '  border-color: var(--prism-border-composer, var(--prism-border-card)) !important;',
+      '  border-width: var(--prism-bw-composer-top, 1px) var(--prism-bw-composer-right, 1px) var(--prism-bw-composer-bottom, 1px) var(--prism-bw-composer-left, 1px) !important;',
+      '  border-radius: var(--prism-r-composer, 18px) !important;',
+      '  box-shadow: var(--prism-box-shadow-composer, var(--prism-shadow-island)) !important;',
+      '}',
+      DSH_GW + ' [data-composer-card]::before {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 0;',
+      '  z-index: -1;',
+      '  pointer-events: none;',
+      '  border-radius: inherit;',
+      '  background-color: var(--prism-surface-composer) !important;',
+      '  background-image: var(--prism-sheen-composer, var(--prism-sheen)) !important;',
+      '  backdrop-filter: var(--prism-composer-backdrop) !important;',
+      '  -webkit-backdrop-filter: var(--prism-composer-backdrop) !important;',
+      '}',
+      // Region 11: Right Sidebar / DockKit Panes & Floats
+      DSH_GW + ' [data-rightbar-col] [data-dockkit-host="dock"],',
+      DSH_GW + ' [data-dockkit-float] {',
+      '  background-color: var(--prism-surface-right-pane, var(--prism-surface-sidebar)) !important;',
+      '  background-image: var(--prism-sheen-right-pane, var(--prism-sheen)) !important;',
+      '  backdrop-filter: var(--prism-right-pane-backdrop, var(--prism-sidebar-backdrop)) !important;',
+      '  -webkit-backdrop-filter: var(--prism-right-pane-backdrop, var(--prism-sidebar-backdrop)) !important;',
+      '  border-style: solid !important;',
+      '  border-color: var(--prism-border-right-pane, var(--prism-border-hairline)) !important;',
+      '  border-width: var(--prism-bw-right-pane-top, 1px) var(--prism-bw-right-pane-right, 1px) var(--prism-bw-right-pane-bottom, 1px) var(--prism-bw-right-pane-left, 1px) !important;',
+      '}',
+      // Region 12: DSH Settings Modal, Dialogs, Menus, Tooltips — restore crisp high-opacity tokens
+      DSH_GG + ' :is([data-shortcut-modal="settings"], [role="dialog"]:not(#agy-prism-studio-modal):not(.prism-sheet), [role="alertdialog"], [role="menu"], [role="listbox"]) {',
+      '  --dsw-alias-bg-base: var(--prism-surface-popover) !important;',
+      '  --dsw-alias-bg-layer-1: var(--prism-surface-popover) !important;',
+      '  --dsw-alias-bg-layer-2: var(--prism-surface-popover) !important;',
+      '  --dsw-specific-sidebar-fill: var(--prism-surface-popover) !important;',
+      '  background-color: var(--prism-surface-popover) !important;',
+      '  backdrop-filter: var(--prism-popover-backdrop) !important;',
+      '  -webkit-backdrop-filter: var(--prism-popover-backdrop) !important;',
+      '  border-color: var(--prism-border-popover) !important;',
+      '}',
+      // Floating Islands layout for DSH Desktop & Web
+      (cfg.layoutMode === 'islands'
+        ? DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ' {\n' +
+          '  padding: var(--prism-workspace-pad, 8px) !important;\n' +
+          '  column-gap: var(--prism-island-gap, 8px) !important;\n' +
+          '}\n' +
+          DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ':not([data-sidebar-drawer]) > :first-child {\n' +
+          '  border-radius: var(--prism-r-left-island, var(--prism-r-island)) !important;\n' +
+          '  border-style: solid !important;\n' +
+          '  border-color: var(--prism-border-sidebar, var(--prism-border-island)) !important;\n' +
+          '  border-width: var(--prism-bw-sidebar-top, 1px) var(--prism-bw-sidebar-right, 1px) var(--prism-bw-sidebar-bottom, 1px) var(--prism-bw-sidebar-left, 1px) !important;\n' +
+          '  box-shadow: var(--prism-shadow-sidebar, var(--prism-shadow-island)) !important;\n' +
+          '}\n' +
+          DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ' > :nth-child(2) {\n' +
+          '  border-radius: var(--prism-r-workspace, var(--prism-r-island)) !important;\n' +
+          '  border-style: solid !important;\n' +
+          '  border-color: var(--prism-border-workspace, var(--prism-border-island)) !important;\n' +
+          '  border-width: var(--prism-bw-workspace-top, 1px) var(--prism-bw-workspace-right, 1px) var(--prism-bw-workspace-bottom, 1px) var(--prism-bw-workspace-left, 1px) !important;\n' +
+          '  box-shadow: var(--prism-shadow-workspace, var(--prism-shadow-island)) !important;\n' +
+          '}\n' +
+          DSH_GW + '[data-prism-layout="islands"] [data-rightbar-col] [data-dockkit-host="dock"] {\n' +
+          '  border-radius: var(--prism-r-right-island, var(--prism-r-island)) !important;\n' +
+          '  box-shadow: var(--prism-shadow-right-pane, var(--prism-shadow-island)) !important;\n' +
+          '}'
+        : ''),
+    ];
+    out.push(dshRules.filter(Boolean).join('\n'));
 
     return out.join('\n\n');
   }
@@ -9990,8 +10241,8 @@
       };
       themeObs = new MutationObserver(onThemeMut);
       try {
-        themeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-ag-cs-theme'] });
-        if (doc.body) themeObs.observe(doc.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+        themeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-ag-cs-theme', 'data-ds-theme-source'] });
+        if (doc.body) themeObs.observe(doc.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-ds-dark-theme', 'style'] });
       } catch (_) {}
 
       if (!themeMq && W.matchMedia) {

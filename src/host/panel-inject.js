@@ -25,7 +25,7 @@
   var PILL_ID = 'agy-prism-pill';
   var PILL_STYLE_ID = 'agy-prism-pill-css';
   var HTML_ATTR = 'data-agy-prism-panel';
-  var Z_INDEX = 45;
+  var Z_INDEX = W.__DSH_WALLPAPER_PRISM__ ? 6050 : 45;
 
   var prev = W[API_KEY];
   var carry = null;
@@ -2131,6 +2131,14 @@
     var body = doc.body;
     var pt = root && root.getAttribute('data-prism-theme');
     if (pt === 'light' || pt === 'dark') return pt;
+    if (
+      W.__DSH_WALLPAPER_PRISM__ ||
+      (root && root.getAttribute('data-prism-host') === 'dsh') ||
+      (root && root.hasAttribute('data-ds-theme-source')) ||
+      (body && body.hasAttribute('data-ds-dark-theme'))
+    ) {
+      return body && body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light';
+    }
     if ((body && body.classList && body.classList.contains('light')) || (root && root.classList && root.classList.contains('light'))) {
       return 'light';
     }
@@ -2239,15 +2247,18 @@
   var NON_MAIN_COMPOSER_SEL =
     '[data-side-panel-composer], [data-testid="side-question-tab-content"], [data-testid="subagent-tab-composer"], [data-testid="voice-dock-composer"]';
   var LEGACY_PILL_SLOT_SELECTORS = [
+    '[data-composer-card] > div:last-child > div:first-child',
+    '[data-composer-card] > div:last-child',
+    '[data-slot="sidebar.footer.action"]',
     '[data-testid="agent-input-box"] footer',
     '.composer-bar',
     '.monaco-workbench .part.statusbar .right-items',
     '.monaco-workbench .part.statusbar',
   ];
   var PILL_DIRECT_SLOT_SEL =
-    '.agy-composer-footer, [data-testid="agent-input-box"] footer, .composer-bar, .monaco-workbench .part.statusbar .right-items, .monaco-workbench .part.statusbar';
+    '.agy-composer-footer, [data-composer-card] > div:last-child > div:first-child, [data-composer-card] > div:last-child, [data-slot="sidebar.footer.action"], [data-testid="agent-input-box"] footer, .composer-bar, .monaco-workbench .part.statusbar .right-items, .monaco-workbench .part.statusbar';
   var PILL_SLOT_NODE_SEL =
-    '.agy-composer-footer, [data-testid="agent-input-box"], [data-testid="agent-input-box"] footer, .composer-bar, [data-testid="conversation-view"], [data-pane-id], #' +
+    '.agy-composer-footer, [data-composer-card], [data-slot="main.conversation"], [data-slot="sidebar.footer.action"], [data-testid="agent-input-box"], [data-testid="agent-input-box"] footer, .composer-bar, [data-testid="conversation-view"], [data-pane-id], #' +
     PILL_ID +
     ', .monaco-workbench .part.statusbar .right-items, .part.statusbar, .monaco-workbench';
   var ARIA_HIDDEN_TARGET_SEL =
@@ -4180,8 +4191,8 @@
         if (ui.open && store.theme !== prevTheme) renderAll();
       });
       try {
-        themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-prism-theme'] });
-        themeObserver.observe(doc.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
+        themeObserver.observe(doc.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-prism-theme', 'data-ds-theme-source'] });
+        themeObserver.observe(doc.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-ds-dark-theme', 'style'] });
       } catch (_) {}
     }
 

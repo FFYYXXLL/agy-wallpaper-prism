@@ -73,7 +73,8 @@
     '.agy-selection-pill',
     '[data-base-ui-portal] :is([role="listbox"], [role="menu"], [role="dialog"], .agy-popover, .agy-overlay)',
     '.surface-glass:not(.surface-composer):not(.surface-composer-card):not(.agy-user-bubble):not(.agy-user-bubble-frame):not(.agy-takeover-card):not(.agy-scroll-bottom)',
-    '[role="dialog"]:not(#gemini-neko-observer-modal):not([data-testid="media-modal"]):not(.prism-sheet)',
+    '[data-shortcut-modal="settings"]',
+    '[role="dialog"]:not(#gemini-neko-observer-modal):not(#agy-prism-studio-modal):not([data-testid="media-modal"]):not(.prism-sheet)',
     '[role="alertdialog"]',
     '[role="menu"]',
     '[role="listbox"]',
@@ -129,6 +130,7 @@
   var CONTROL_SELECTOR_STR = CONTROL_SELECTORS.join(', ');
 
   var COMPOSER_SELECTORS = [
+    '[data-composer-card]',
     '#antigravity\\.agentSidePanelInputBox',
     'div[data-testid="agent-input-box"]',
     '[data-testid="agent-input-box"]',
@@ -138,12 +140,15 @@
   ];
   var COMPOSER_SELECTOR_STR = COMPOSER_SELECTORS.join(', ');
   var COMPOSER_ANCESTOR_STR =
-    '#antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer';
+    '[data-composer-card], #antigravity\\.agentSidePanelInputBox, [data-testid="agent-input-box"], .surface-composer-card, .agy-composer';
 
   var CODE_BLOCK_SELECTORS = [
     'pre > div:has([data-testid="code-block-preview-toggle"], [data-testid="markdown-code-block-preview"])',
     'pre > div.rounded-xl.border',
     'pre.md-code-block',
+    '[data-diff]',
+    '[data-read]',
+    '[data-terminal]',
     'pre',
     '.code-block',
     '.md-code-block',
@@ -153,6 +158,7 @@
   var CODE_BLOCK_SELECTOR_STR = CODE_BLOCK_SELECTORS.join(', ');
 
   var USER_BUBBLE_SELECTORS = [
+    '[data-chat-flow-kind="user"] [class*="_bubble_"]',
     '[data-testid="user-message-bubble"]',
     '.agy-user-bubble',
     '.agy-user-bubble-frame',
@@ -163,6 +169,9 @@
   var USER_BUBBLE_SELECTOR_STR = USER_BUBBLE_SELECTORS.join(', ');
 
   var ASSISTANT_BUBBLE_SELECTORS = [
+    '[data-step-process]',
+    '[data-variant="think"]',
+    '[data-chat-flow-kind="assistant"]',
     '[data-testid="artifact-card"]',
     '.artifact-card',
     '[data-testid="changed-files-card-header"]',
@@ -181,6 +190,7 @@
   var ASSISTANT_BUBBLE_SELECTOR_STR = ASSISTANT_BUBBLE_SELECTORS.join(', ');
 
   var CARD_SELECTORS = [
+    '[data-global-panel] [class*="card" i]',
     '[data-testid="customization-card"]',
     '.agy-spotlight-card',
     '[data-testid="marketplace-bundles-banner"]',
@@ -195,6 +205,8 @@
   var CARD_SELECTOR_STR = CARD_SELECTORS.join(', ');
 
   var SIDEBAR_SELECTORS = [
+    '#root div:has(> [data-shell-overlay]) > :first-child',
+    '[data-slot="sidebar"]',
     '[data-testid="sidebar-split"] > div:first-child',
     '[data-testid="sidebar-split"] > aside:first-child',
     '.agy-sidebar',
@@ -206,6 +218,8 @@
   var SIDEBAR_SELECTOR_STR = SIDEBAR_SELECTORS.join(', ');
 
   var RIGHT_PANE_SELECTORS = [
+    '[data-rightbar-col] [data-dockkit-host="dock"]',
+    '[data-dockkit-float]',
     '[data-testid="aux-pane-split"] > :is(div, aside, section):last-child:not(:first-child):not([hidden]):not([aria-hidden="true"]):not(.split-gutter):not([data-split-sash])',
     '[data-side-panel-strip]:not([data-testid="aux-pane-split"] *)',
     '.agy-sheet [data-side-panel-body]:not([data-testid="aux-pane-split"] *)',
@@ -215,6 +229,8 @@
   var RIGHT_PANE_SELECTOR_STR = RIGHT_PANE_SELECTORS.join(', ');
 
   var WORKSPACE_SELECTORS = [
+    '#root div:has(> [data-shell-overlay]) > :nth-child(2)',
+    '[data-slot="main.conversation"]',
     '[data-testid="aux-pane-split"] > :is(div, main, section):first-child',
     '.agy-shell > main',
     '[data-testid="conversation-view"]',
@@ -496,6 +512,7 @@
   function getTopbarAnchorRect(vp) {
     var barSelectors = [
       '[data-testid="title-menu-bar"]',
+      'header[data-window-drag]',
       '.monaco-workbench .part.titlebar > .titlebar-container',
       '.monaco-workbench .part.titlebar',
       '.agy-shell > header',
@@ -545,11 +562,11 @@
         }
       } catch (_) {}
     }
-    var ctrls = safeQueryAll('.window-controls-container');
+    var ctrls = safeQueryAll('.window-controls-container, [data-shell-leading]');
     for (var i = 0; i < ctrls.length; i += 1) {
       var cr = getVisibleRect(ctrls[i], vp);
       if (cr) {
-        return { rect: cr, matchedBy: 'wco:controls-container', selector: '.window-controls-container' };
+        return { rect: cr, matchedBy: 'wco:controls-container', selector: describeEl(ctrls[i]) };
       }
     }
     if (doc.documentElement && typeof W.getComputedStyle === 'function' && vp.hasDims) {

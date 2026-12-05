@@ -139,6 +139,13 @@ const PRELOAD_SHIM_JS = `window.__agyDomTranslatorInitialized = true;
     }
   });
 
+  function resolveBaseUrl(url) {
+    var s = String(url || '');
+    var base = String((window.__SIDECAR_BOOT__ && window.__SIDECAR_BOOT__.basePath) || '').replace(/\/+$/, '');
+    if (!base || !s.startsWith('/') || s === base || s.startsWith(base + '/')) return s;
+    return base + s;
+  }
+
   function secureFetch(url, options) {
     var init = Object.assign({}, options || {});
     var headers = new Headers(init.headers || {});
@@ -148,7 +155,7 @@ const PRELOAD_SHIM_JS = `window.__agyDomTranslatorInitialized = true;
       headers.set('Content-Type', 'application/json');
     }
     init.headers = headers;
-    return window.fetch(url, init);
+    return window.fetch(resolveBaseUrl(url), init);
   }
 
   if (!window.sidecar) {
@@ -193,8 +200,10 @@ function buildFallbackStaticCss(skinPayload = {}) {
   ].join('\n');
 }
 
-export function injectBootIntoHtml(rawHtml, token = '', conversationId = '', { omitPreloadQueryToken = false } = {}) {
-  const bootTag = `<script>window.__SIDECAR_BOOT__=${JSON.stringify({ token, conversationId })};</script>`;
+export function injectBootIntoHtml(rawHtml, token = '', conversationId = '', { omitPreloadQueryToken = false, basePath = '' } = {}) {
+  const cleanBase = String(basePath || '').trim().replace(/\/+$/, '');
+  const bootPayload = cleanBase ? { token, conversationId, basePath: cleanBase } : { token, conversationId };
+  const bootTag = `<script>window.__SIDECAR_BOOT__=${JSON.stringify(bootPayload)};</script>`;
   const preloadRe = /<script\b[^>]*\bsrc=(["'])\/preload\.js(?:\?[^"']*)?\1[^>]*>/i;
   let html;
   if (preloadRe.test(rawHtml)) {
@@ -206,8 +215,11 @@ export function injectBootIntoHtml(rawHtml, token = '', conversationId = '', { o
   } else {
     html = `${bootTag}\n${rawHtml}`;
   }
+  const preloadPath = `${cleanBase}/preload.js`;
   if (token && !omitPreloadQueryToken) {
-    html = html.replace(/src=(["'])\/preload\.js\1/g, `src=$1/preload.js?token=${encodeURIComponent(token)}$1`);
+    html = html.replace(/src=(["'])\/preload\.js\1/g, `src=$1${preloadPath}?token=${encodeURIComponent(token)}$1`);
+  } else if (cleanBase) {
+    html = html.replace(/src=(["'])\/preload\.js\1/g, `src=$1${preloadPath}$1`);
   }
   return html;
 }
@@ -238,6 +250,7 @@ function isAllowedStrictOrigin(originHeader) {
   if (!raw || raw === 'null') return true;
   if (/^plugin:\/\/[a-z0-9._-]+$/i.test(raw)) return true;
   if (/^vscode-webview:\/\/[a-z0-9._-]+$/i.test(raw)) return true;
+  if (/^dsh-app:\/\/app$/i.test(raw)) return true;
   const m = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::(\d{1,5}))?$/i.exec(raw);
   if (!m) return false;
   if (m[1] !== undefined) {
@@ -1155,17 +1168,37 @@ export async function createPrismStudioServer(options = {}) {
 
     const baseHostStatus = cdpBridge
       ? cdpBridge.getStatus()
-      : {
-          phase: canary.state === 'tripped' ? 'tripped' : startupMode === 'manual' && !sessionAwake ? 'manual-standby' : 'standby',
-          cdpReachable: false,
-          port: config.debugPort || DEFAULT_DEBUG_PORT,
-          pluginEnabled: true,
-          canary,
-          sessionAwake,
-          attachedTargets: [],
-          attachedCount: 0,
-          version: PLUGIN_VERSION,
-        };
+      : options.hostRuntime === 'dsh'
+        ? {
+            phase: canary.state === 'tripped'
+              ? 'tripped'
+              : directHostSseClients.size > 0
+                ? 'attached'
+                : startupMode === 'manual' && !sessionAwake
+                  ? 'manual-standby'
+                  : 'standby',
+            cdpReachable: true,
+            dshNative: true,
+            hostRuntime: 'dsh',
+            port: actualPort || 0,
+            pluginEnabled: true,
+            canary,
+            sessionAwake,
+            attachedTargets: directHostSseClients.size > 0 ? [{ id: 'dsh-renderer', type: 'dsh-native', title: 'DeepSeek Harness' }] : [],
+            attachedCount: directHostSseClients.size,
+            version: PLUGIN_VERSION,
+          }
+        : {
+            phase: canary.state === 'tripped' ? 'tripped' : startupMode === 'manual' && !sessionAwake ? 'manual-standby' : 'standby',
+            cdpReachable: false,
+            port: config.debugPort || DEFAULT_DEBUG_PORT,
+            pluginEnabled: true,
+            canary,
+            sessionAwake,
+            attachedTargets: [],
+            attachedCount: 0,
+            version: PLUGIN_VERSION,
+          };
     const hostStatus = {
       ...baseHostStatus,
       canary,
@@ -1212,9 +1245,89 @@ export async function createPrismStudioServer(options = {}) {
 
   const studioSseClients = new Map(); // ServerResponse -> 'aux' | 'popout'
   const studioSseKeepalives = new Set();
+  const directHostSseClients = new Set(); // ServerResponse (for DSH native direct host SSE)
+  const directHostSseKeepalives = new Set();
+  const enableDirectHostSse = Boolean(options.enableDirectHostSse);
   let studioBroadcastScheduled = false;
   let studioBroadcastPending = false;
   let studioBroadcastForce = false;
+
+  const broadcastDirectHostEvent = (eventName, payload = {}) => {
+    if (directHostSseClients.size === 0) return 0;
+    const serialized = eventName
+      ? `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`
+      : `data: ${JSON.stringify(payload)}\n\n`;
+    let sent = 0;
+    for (const clientRes of [...directHostSseClients]) {
+      if (clientRes.writableEnded || clientRes.destroyed) {
+        directHostSseClients.delete(clientRes);
+        continue;
+      }
+      try {
+        clientRes.write(serialized);
+        sent += 1;
+      } catch {
+        directHostSseClients.delete(clientRes);
+      }
+    }
+    return sent;
+  };
+
+  const broadcastDirectHostState = async () => {
+    if (!enableDirectHostSse || directHostSseClients.size === 0) return 0;
+    const st = await buildCanonicalState({ includeAutostart: false });
+    const rev = Number(st.stateRev) || 0;
+    const skinPayload = hostModule.buildClientSkinPayload(st.config, st.activeItem, st.mediaOrigin, {
+      skinEnabled: st.skinEnabled,
+      slides: st.activeItem?.slides,
+      introItem: st.introItem || null,
+      introPreviewNonce: st.introPreviewNonce || 0,
+      pluginOrigin: getPluginOrigin(),
+      stateRev: rev,
+      stateEpoch,
+    });
+    if (rev > 0 && skinPayload && typeof skinPayload === 'object' && !Number.isInteger(skinPayload.stateRev)) {
+      skinPayload.stateRev = rev;
+    }
+    return broadcastDirectHostEvent('', {
+      event: 'state',
+      stateRev: rev,
+      stateEpoch,
+      skinVersion: PRISM_DOM.skinVersion,
+      startupMode: st.config.startupMode,
+      skinEnabled: st.skinEnabled,
+      skinPayload,
+      data: st,
+    });
+  };
+
+  const directInspectorController = enableDirectHostSse
+    ? {
+        startInspectorPick: async ({ sessionId, lang, timeoutMs }) => {
+          if (directHostSseClients.size === 0) {
+            return {
+              ok: false,
+              statusCode: 503,
+              code: 'ERR_DSH_CLIENT_UNAVAILABLE',
+              error: 'No active DSH renderer connected to Prism host SSE',
+            };
+          }
+          const sent = broadcastDirectHostEvent('inspector-pick', {
+            sessionId,
+            lang,
+            timeoutMs,
+            ts: Date.now(),
+          });
+          return sent > 0
+            ? { ok: true, targetCount: sent }
+            : { ok: false, statusCode: 503, code: 'ERR_DSH_CLIENT_UNAVAILABLE', error: 'Failed to dispatch inspector pick' };
+        },
+        cancelInspectorPick: async ({ reason = 'studio-cancel' } = {}) => {
+          broadcastDirectHostEvent('inspector-cancel', { reason, ts: Date.now() });
+          return { cancelled: true };
+        },
+      }
+    : null;
 
   const broadcastStudioEvent = (eventName, payload = {}) => {
     if (studioSseClients.size === 0) return 0;
@@ -1246,10 +1359,11 @@ export async function createPrismStudioServer(options = {}) {
     const t = setTimeout(() => {
       if (!inspectorState.active || inspectorState.sessionId !== sessionId) return;
       clearInspectorSession({ lastCancelledReason: 'timeout' });
-      const activeBridge = options.inspectorController || cdpBridge;
+      const activeBridge = options.inspectorController || cdpBridge || directInspectorController;
       if (activeBridge?.cancelInspectorPick) {
         void activeBridge.cancelInspectorPick({ reason: 'timeout' }).catch(() => {});
       }
+      broadcastDirectHostEvent('inspector-done', { reason: 'timeout', sessionId, ts: Date.now() });
       broadcastStudioEvent('inspector-cancelled', { reason: 'timeout', sessionId, ts: Date.now() });
       broadcastStudioEvent('inspector-status', getInspectorStatus());
     }, timeoutMs + 2000);
@@ -1300,7 +1414,12 @@ export async function createPrismStudioServer(options = {}) {
   let pushPending = false;
   const pushToHost = async () => {
     void broadcastStudioState();
-    if (!cdpBridge) return;
+    if (!cdpBridge) {
+      if (enableDirectHostSse) {
+        await broadcastDirectHostState().catch(() => {});
+      }
+      return;
+    }
     if (pushScheduled) {
       pushPending = true;
       return;
@@ -1792,7 +1911,7 @@ export async function createPrismStudioServer(options = {}) {
         });
       }
       const prevSessionId = clearInspectorSession({ lastPickedRegion: regionId, lastCancelledReason: '' });
-      const activeBridge = options.inspectorController || cdpBridge;
+      const activeBridge = options.inspectorController || cdpBridge || directInspectorController;
       if (activeBridge?.cancelInspectorPick) {
         void activeBridge.cancelInspectorPick({ reason: 'picked' }).catch(() => {});
       }
@@ -1804,6 +1923,7 @@ export async function createPrismStudioServer(options = {}) {
         matchedBy: typeof params?.matchedBy === 'string' ? params.matchedBy.slice(0, 160) : '',
         ts: Date.now(),
       };
+      broadcastDirectHostEvent('inspector-done', { reason: 'picked', regionId, sessionId: eventPayload.sessionId, ts: Date.now() });
       broadcastStudioEvent('inspector-picked', eventPayload);
       broadcastStudioEvent('inspector-status', getInspectorStatus());
       return { ok: true, regionId, inspectorStatus: getInspectorStatus() };
@@ -1829,6 +1949,7 @@ export async function createPrismStudioServer(options = {}) {
         sessionId: prevSessionId || (typeof params?.sessionId === 'string' ? params.sessionId.slice(0, 64) : ''),
         ts: Date.now(),
       };
+      broadcastDirectHostEvent('inspector-done', { reason, sessionId: payload.sessionId, ts: Date.now() });
       broadcastStudioEvent('inspector-cancelled', payload);
       broadcastStudioEvent('inspector-status', getInspectorStatus());
       return { ok: true, cancelled: true, reason, inspectorStatus: getInspectorStatus() };
@@ -2068,10 +2189,13 @@ export async function createPrismStudioServer(options = {}) {
         const st = await buildCanonicalState({ includeAutostart: false });
         const rawLang = (urlObj.searchParams.get('lang') || st.config?.language || 'auto').trim().slice(0, 32) || 'auto';
         const rawSessionId = (urlObj.searchParams.get('sessionId') || inspectorState.sessionId || '').trim().slice(0, 64);
+        const rawBasePath = typeof req.headers['x-prism-base-path'] === 'string'
+          ? req.headers['x-prism-base-path'].trim().replace(/\/+$/, '')
+          : '';
         const boot = {
-          hostOrigin: boundOrigin || '',
+          hostOrigin: rawBasePath || boundOrigin || '',
           capToken: hostCapToken,
-          rpcUrl: `${boundOrigin || ''}/host/${hostCapToken}/rpc`,
+          rpcUrl: `${rawBasePath || boundOrigin || ''}/host/${hostCapToken}/rpc`,
           lang: rawLang,
           locale: rawLang,
           sessionId: rawSessionId,
@@ -2139,6 +2263,49 @@ export async function createPrismStudioServer(options = {}) {
         });
         if (cdpBridge) {
           await cdpBridge.registerSseClient(req, res, isInMemory);
+        } else if (enableDirectHostSse && !isInMemory) {
+          directHostSseClients.add(res);
+          const st = await buildCanonicalState({ includeAutostart: false });
+          const rev = Number(st.stateRev) || 0;
+          const skinPayload = hostModule.buildClientSkinPayload(st.config, st.activeItem, st.mediaOrigin, {
+            skinEnabled: st.skinEnabled,
+            slides: st.activeItem?.slides,
+            introItem: st.introItem || null,
+            introPreviewNonce: st.introPreviewNonce || 0,
+            pluginOrigin: getPluginOrigin(),
+            stateRev: rev,
+            stateEpoch,
+          });
+          if (rev > 0 && skinPayload && typeof skinPayload === 'object' && !Number.isInteger(skinPayload.stateRev)) {
+            skinPayload.stateRev = rev;
+          }
+          res.write(`retry: 2500\ndata: ${JSON.stringify({ event: 'state', stateRev: rev, stateEpoch, skinVersion: PRISM_DOM.skinVersion, startupMode: st.config.startupMode, skinEnabled: st.skinEnabled, skinPayload, data: st })}\n\n`);
+          const ka = setInterval(() => {
+            if (res.writableEnded || res.destroyed) {
+              clearInterval(ka);
+              directHostSseKeepalives.delete(ka);
+              directHostSseClients.delete(res);
+              return;
+            }
+            try {
+              res.write(': ping\n\n');
+            } catch {
+              clearInterval(ka);
+              directHostSseKeepalives.delete(ka);
+              directHostSseClients.delete(res);
+            }
+          }, 25_000);
+          ka.unref?.();
+          directHostSseKeepalives.add(ka);
+          const cleanupHostSse = () => {
+            clearInterval(ka);
+            directHostSseKeepalives.delete(ka);
+            directHostSseClients.delete(res);
+            void broadcastStudioState({ force: true });
+          };
+          req.on('close', cleanupHostSse);
+          res.on('close', cleanupHostSse);
+          void broadcastStudioState({ force: true });
         } else {
           const st = await buildCanonicalState();
           const rev = Number(st.stateRev) || 0;
@@ -2399,6 +2566,7 @@ export async function createPrismStudioServer(options = {}) {
       const isVisualEditorMode = modeParam === 'visual-editor';
       const tok = urlObj.searchParams.get('token') || effectiveAuthToken;
       const convId = urlObj.searchParams.get('conversationId') || '';
+      const reqBasePath = typeof req.headers['x-prism-base-path'] === 'string' ? req.headers['x-prism-base-path'].trim() : '';
       const htmlHeaders = {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
@@ -2409,7 +2577,12 @@ export async function createPrismStudioServer(options = {}) {
         htmlHeaders['Referrer-Policy'] = 'no-referrer';
       }
       res.writeHead(200, htmlHeaders);
-      res.end(injectBootIntoHtml(indexHtml, tok, convId, { omitPreloadQueryToken: isVisualEditorMode }));
+      res.end(
+        injectBootIntoHtml(indexHtml, tok, convId, {
+          omitPreloadQueryToken: isVisualEditorMode,
+          basePath: reqBasePath,
+        }),
+      );
       return;
     }
 
@@ -2715,7 +2888,7 @@ export async function createPrismStudioServer(options = {}) {
       }
 
       const extra = rawOrigin ? { 'Access-Control-Allow-Origin': rawOrigin, Vary: 'Origin' } : {};
-      const activeBridge = options.inspectorController || cdpBridge;
+      const activeBridge = options.inspectorController || cdpBridge || directInspectorController;
 
       if (pathname === '/api/inspector/cancel') {
         const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim().slice(0, 64) : 'studio-cancel';
@@ -3460,6 +3633,12 @@ export async function createPrismStudioServer(options = {}) {
     server.once('error', reject);
     server.listen(listenPort, '127.0.0.1', () => resolvePromise());
   });
+  if (options.unrefServer) {
+    server.unref?.();
+    server.on('connection', (sock) => {
+      sock.unref?.();
+    });
+  }
 
   const addr = server.address();
   actualPort = addr && typeof addr === 'object' ? addr.port : listenPort;
@@ -3644,6 +3823,12 @@ export async function createPrismStudioServer(options = {}) {
         try { clientRes.end(); } catch { /* ignore */ }
       }
       studioSseClients.clear();
+      for (const ka of directHostSseKeepalives) clearInterval(ka);
+      directHostSseKeepalives.clear();
+      for (const clientRes of directHostSseClients) {
+        try { clientRes.end(); } catch { /* ignore */ }
+      }
+      directHostSseClients.clear();
       if (cdpBridge) {
         await cdpBridge
           .stop({
@@ -3787,6 +3972,8 @@ export async function createPrismStudioServer(options = {}) {
     cdpBridge,
     rpcHandlers,
     getState: buildCanonicalState,
+    handleRequest,
+    hostSseCount: () => directHostSseClients.size,
     inject,
     close,
   };

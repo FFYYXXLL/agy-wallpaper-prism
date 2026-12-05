@@ -1,0 +1,6 @@
+# DeepSeek Harness bundle layer for Wallpaper Prism (`agy-wallpaper-prism`).
+# Registers the host plugin route (`/wallpaper-prism/*`) and loads the matching
+# browser client module (`dsh/client.js`) with zero agent tokens.
+- insert:
+    - id: agy-wallpaper-prism
+      name: 'agy-wallpaper-prism'

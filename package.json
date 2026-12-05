@@ -1,22 +1,64 @@
 {
   "name": "agy-wallpaper-prism",
   "version": "2.4.2",
-  "description": "Obsidian Prism glass skin & Wallpaper Engine studio for Google Antigravity — optional customizable Opening Animation (Wallpaper Engine or custom video), 12-region chat bubbles & controls glassmorphism, 4K60 HEVC MSE streaming, Steam Workshop 431960, PKGV/LZ4/DXT Scene HD extraction, and adaptive Light/Dark glass.",
+  "description": "Obsidian Prism glass skin & Wallpaper Engine studio for DeepSeek Harness (DSH) and Google Antigravity — optional customizable Opening Animation, 12-region chat bubbles & controls glassmorphism, 4K60 HEVC MSE streaming, Steam Workshop 431960, PKGV/LZ4/DXT Scene HD extraction, and adaptive Light/Dark glass.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/azwosile/agy-wallpaper-prism#readme",
+  "icon": "./assets/logo.svg",
+  "main": "dsh/index.mjs",
+  "homepage": "https://github.com/FFYYXXLL/agy-wallpaper-prism#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/azwosile/agy-wallpaper-prism.git"
+    "url": "https://github.com/FFYYXXLL/agy-wallpaper-prism.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "wallpaper",
+    "wallpaper-engine",
+    "obsidian-prism",
+    "glassmorphism",
+    "skin"
+  ],
+  "exports": {
+    ".": "./dsh/index.mjs",
+    "./client": "./dsh/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dsh",
+    "src",
+    "sidecars/prism_studio/main.mjs",
+    "sidecars/prism_studio/cdp-bridge.mjs",
+    "sidecars/prism_studio/index.html",
+    "sidecars/prism_studio/sidecar.json",
+    "assets/logo.svg",
+    "cordis.patch.yml",
+    "plugin.json",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
+    }
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.0.0",
+    "dsh": "^0.2.0-rc.1"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "pack:release": "node scripts/pack-release.mjs",
     "install:local": "node scripts/install-local.mjs",
     "test": "node test/verify-all.mjs",
+    "test:dsh": "node test/verify-dsh.mjs",
     "status": "node host/cli.mjs status",
     "wake": "node host/cli.mjs wake",
     "reset-canary": "node host/cli.mjs reset-canary",

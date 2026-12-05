@@ -600,6 +600,24 @@ export function isStudioViewportActive() {
 // ============================================================================
 // Sidecar Auth Token & AbortController-Guarded HTTP Client
 // ============================================================================
+export function getSidecarBasePath() {
+  try {
+    if (typeof window === 'undefined') return '';
+    const raw = String(window.__SIDECAR_BOOT__?.basePath || '').trim();
+    if (!raw || raw === '/') return '';
+    return raw.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+export function resolveStudioApiUrl(url) {
+  const s = String(url || '');
+  const base = getSidecarBasePath();
+  if (!base || !s.startsWith('/') || s.startsWith(`${base}/`) || s === base) return s;
+  return `${base}${s}`;
+}
+
 export function getSidecarAuthToken() {
   try {
     if (typeof window === 'undefined') return '';
@@ -610,16 +628,17 @@ export function getSidecarAuthToken() {
 }
 
 export async function apiFetch(url, init = {}) {
+  const targetUrl = resolveStudioApiUrl(url);
   const tok = getSidecarAuthToken();
   const hasSidecarFetch =
     typeof window !== 'undefined' && window.sidecar && typeof window.sidecar.fetch === 'function';
   if (hasSidecarFetch) {
-    if (!tok) return window.sidecar.fetch(url, init);
+    if (!tok) return window.sidecar.fetch(targetUrl, init);
     const headers = new Headers(init.headers || {});
     if (!headers.has('X-Sidecar-Token')) {
       headers.set('X-Sidecar-Token', tok);
     }
-    return window.sidecar.fetch(url, { ...init, headers });
+    return window.sidecar.fetch(targetUrl, { ...init, headers });
   }
   const headers = new Headers(init.headers || {});
   if (tok && !headers.has('X-Sidecar-Token')) {
@@ -629,7 +648,7 @@ export async function apiFetch(url, init = {}) {
     typeof window !== 'undefined' && typeof window.fetch === 'function'
       ? window.fetch.bind(window)
       : globalThis.fetch;
-  return fetchFn(url, { ...init, headers });
+  return fetchFn(targetUrl, { ...init, headers });
 }
 
 export async function apiJson(url, options = {}) {

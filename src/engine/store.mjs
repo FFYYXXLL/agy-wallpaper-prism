@@ -1622,10 +1622,19 @@ export async function createPrismStore(opts = {}) {
   function browseDirs(targetPath = '') {
     const home = homedir();
     const quickRoots = [];
+    const seenRoots = new Set();
     const pushRoot = (label, p) => {
       if (p && existsSync(p)) {
         try {
-          if (statSync(p).isDirectory()) quickRoots.push({ label, path: resolve(p) });
+          if (statSync(p).isDirectory()) {
+            const abs = resolve(p);
+            let canonical = abs;
+            try { canonical = realpathSync(abs); } catch { /* ignore */ }
+            const key = process.platform === 'win32' ? canonical.toLowerCase() : canonical;
+            if (seenRoots.has(key)) return;
+            seenRoots.add(key);
+            quickRoots.push({ label, path: abs });
+          }
         } catch { /* ignore */ }
       }
     };
@@ -1641,8 +1650,13 @@ export async function createPrismStore(opts = {}) {
 
     pushRoot('Home', home);
     pushRoot('Pictures', join(home, 'Pictures'));
+    pushRoot('图片', join(home, '图片'));
+    pushRoot('Videos', join(home, 'Videos'));
+    pushRoot('视频', join(home, '视频'));
     pushRoot('Desktop', join(home, 'Desktop'));
+    pushRoot('桌面', join(home, '桌面'));
     pushRoot('Downloads', join(home, 'Downloads'));
+    pushRoot('下载', join(home, '下载'));
     pushRoot('Uploads', getUploadDir());
     pushRoot('Cache', getCacheDir());
 

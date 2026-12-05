@@ -388,7 +388,12 @@ export async function discoverSteamWeEnvironment(opts = {}) {
     const seenLib = new Set();
     const addLibrary = (libPath) => {
       if (!libPath || !isDirSafe(libPath)) return;
-      const abs = resolve(libPath);
+      let abs = resolve(libPath);
+      try {
+        abs = realpathSync(abs);
+      } catch {
+        /* keep resolved path if realpath fails */
+      }
       const key = process.platform === 'win32' ? abs.toLowerCase() : abs;
       if (seenLib.has(key)) return;
       seenLib.add(key);
@@ -1435,6 +1440,7 @@ export async function scanWallpaperLibrary({
 
   if (includeDefaultPictures && !steamRoot && !process.env.AGY_PRISM_STEAM_ROOT) {
     addLocalFolder(join(homedir(), 'Pictures', 'agy-wallpapers'));
+    addLocalFolder(join(homedir(), '图片', 'agy-wallpapers'));
   }
   if (Array.isArray(config.customFolders)) {
     for (const f of config.customFolders) addLocalFolder(f);

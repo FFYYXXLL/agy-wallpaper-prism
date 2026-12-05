@@ -28,6 +28,7 @@ import {
   registerHooks,
   apiFetch,
   apiJson,
+  resolveStudioApiUrl,
   curLocale,
   tr,
   tx,
@@ -3997,7 +3998,7 @@ function bootPrismStudioApp() {
     if (typeof window.EventSource !== 'function' || rt.studioEventSource) return;
     try {
       // Partition Popout SSE (`?channel=popout`) from Aux Pane SSE (bare `/api/events`); NEVER put token in URL
-      const url = store.isPopoutMode ? '/api/events?channel=popout' : '/api/events';
+      const url = resolveStudioApiUrl(store.isPopoutMode ? '/api/events?channel=popout' : '/api/events');
       const es = new window.EventSource(url);
       rt.studioEventSource = es;
       const parseSseJson = (ev) => {

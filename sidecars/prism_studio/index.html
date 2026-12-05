@@ -9494,6 +9494,22 @@ function isStudioViewportActive() {
 // ============================================================================
 // Sidecar Auth Token & AbortController-Guarded HTTP Client
 // ============================================================================
+function getSidecarBasePath() {
+  try {
+    if (typeof window === 'undefined') return '';
+    const raw = String(window.__SIDECAR_BOOT__?.basePath || '').trim();
+    if (!raw || raw === '/') return '';
+    return raw.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+function resolveStudioApiUrl(url) {
+  const s = String(url || '');
+  const base = getSidecarBasePath();
+  if (!base || !s.startsWith('/') || s.startsWith(`${base}/`) || s === base) return s;
+  return `${base}${s}`;
+}
 function getSidecarAuthToken() {
   try {
     if (typeof window === 'undefined') return '';
@@ -9503,16 +9519,17 @@ function getSidecarAuthToken() {
   }
 }
 async function apiFetch(url, init = {}) {
+  const targetUrl = resolveStudioApiUrl(url);
   const tok = getSidecarAuthToken();
   const hasSidecarFetch =
     typeof window !== 'undefined' && window.sidecar && typeof window.sidecar.fetch === 'function';
   if (hasSidecarFetch) {
-    if (!tok) return window.sidecar.fetch(url, init);
+    if (!tok) return window.sidecar.fetch(targetUrl, init);
     const headers = new Headers(init.headers || {});
     if (!headers.has('X-Sidecar-Token')) {
       headers.set('X-Sidecar-Token', tok);
     }
-    return window.sidecar.fetch(url, { ...init, headers });
+    return window.sidecar.fetch(targetUrl, { ...init, headers });
   }
   const headers = new Headers(init.headers || {});
   if (tok && !headers.has('X-Sidecar-Token')) {
@@ -9522,7 +9539,7 @@ async function apiFetch(url, init = {}) {
     typeof window !== 'undefined' && typeof window.fetch === 'function'
       ? window.fetch.bind(window)
       : globalThis.fetch;
-  return fetchFn(url, { ...init, headers });
+  return fetchFn(targetUrl, { ...init, headers });
 }
 async function apiJson(url, options = {}) {
   const { timeoutMs: rawTimeoutMs, signal: externalSignal, ...restOptions } = options || {};
@@ -10840,7 +10857,7 @@ function updateStatusSignature() {
   ]);
 }
 
-return { detectInitialHostPolarity: detectInitialHostPolarity, loadOpenRegions: loadOpenRegions, saveOpenRegions: saveOpenRegions, registerHooks: registerHooks, curLocale: curLocale, tr: tr, trWithFallback: trWithFallback, tx: tx, esc: esc, formatBytes: formatBytes, sanitizeExternalReleaseUrl: sanitizeExternalReleaseUrl, formatUpdateTimestamp: formatUpdateTimestamp, stripHtml: stripHtml, withStaticPreviewParam: withStaticPreviewParam, isStudioViewportActive: isStudioViewportActive, getSidecarAuthToken: getSidecarAuthToken, apiFetch: apiFetch, apiJson: apiJson, getActiveId: getActiveId, getEffectiveConfig: getEffectiveConfig, getResolvedPolarity: getResolvedPolarity, hasPerWallpaperPin: hasPerWallpaperPin, isHostAttached: isHostAttached, resolvePreviewVideoUrl: resolvePreviewVideoUrl, getMasterToggleLabel: getMasterToggleLabel, getMasterToggleHint: getMasterToggleHint, isRegionOpen: isRegionOpen, setRegionOpen: setRegionOpen, setAllRegionsOpen: setAllRegionsOpen, hasAnyRegionOpen: hasAnyRegionOpen, mergeSurfaceTintsPatch: mergeSurfaceTintsPatch, mergeConfigPatches: mergeConfigPatches, buildConfigPatchForKey: buildConfigPatchForKey, setSaveStatus: setSaveStatus, applyLocalPatch: applyLocalPatch, queueConfigPatch: queueConfigPatch, flushConfigPatch: flushConfigPatch, flushConfigPatchKeepalive: flushConfigPatchKeepalive, ingestUpdateStatus: ingestUpdateStatus, ingestServerState: ingestServerState, showToast: showToast, setArmedConfirm: setArmedConfirm, startInspectorPick: startInspectorPick, cancelInspectorPick: cancelInspectorPick, normalizeWeProperties: normalizeWeProperties, evaluateWeCondition: evaluateWeCondition, computeLibraryModel: computeLibraryModel, computeQuickQueueItems: computeQuickQueueItems, externalStateSignature: externalStateSignature, updateStatusSignature: updateStatusSignature, MAX_UPLOAD_BYTES: MAX_UPLOAD_BYTES, CONFIG_THROTTLE_MS: CONFIG_THROTTLE_MS, API_TIMEOUT_MS: API_TIMEOUT_MS, VIRTUAL_SCROLL_THRESHOLD: VIRTUAL_SCROLL_THRESHOLD, OPEN_REGIONS_STORAGE_KEY: OPEN_REGIONS_STORAGE_KEY, REGION_UI_ORDER: REGION_UI_ORDER, REGION_RESET_EXTRA_KEYS: REGION_RESET_EXTRA_KEYS, EXTRA_COPY: EXTRA_COPY, store: store, hooks: hooks };
+return { detectInitialHostPolarity: detectInitialHostPolarity, loadOpenRegions: loadOpenRegions, saveOpenRegions: saveOpenRegions, registerHooks: registerHooks, curLocale: curLocale, tr: tr, trWithFallback: trWithFallback, tx: tx, esc: esc, formatBytes: formatBytes, sanitizeExternalReleaseUrl: sanitizeExternalReleaseUrl, formatUpdateTimestamp: formatUpdateTimestamp, stripHtml: stripHtml, withStaticPreviewParam: withStaticPreviewParam, isStudioViewportActive: isStudioViewportActive, getSidecarBasePath: getSidecarBasePath, resolveStudioApiUrl: resolveStudioApiUrl, getSidecarAuthToken: getSidecarAuthToken, apiFetch: apiFetch, apiJson: apiJson, getActiveId: getActiveId, getEffectiveConfig: getEffectiveConfig, getResolvedPolarity: getResolvedPolarity, hasPerWallpaperPin: hasPerWallpaperPin, isHostAttached: isHostAttached, resolvePreviewVideoUrl: resolvePreviewVideoUrl, getMasterToggleLabel: getMasterToggleLabel, getMasterToggleHint: getMasterToggleHint, isRegionOpen: isRegionOpen, setRegionOpen: setRegionOpen, setAllRegionsOpen: setAllRegionsOpen, hasAnyRegionOpen: hasAnyRegionOpen, mergeSurfaceTintsPatch: mergeSurfaceTintsPatch, mergeConfigPatches: mergeConfigPatches, buildConfigPatchForKey: buildConfigPatchForKey, setSaveStatus: setSaveStatus, applyLocalPatch: applyLocalPatch, queueConfigPatch: queueConfigPatch, flushConfigPatch: flushConfigPatch, flushConfigPatchKeepalive: flushConfigPatchKeepalive, ingestUpdateStatus: ingestUpdateStatus, ingestServerState: ingestServerState, showToast: showToast, setArmedConfirm: setArmedConfirm, startInspectorPick: startInspectorPick, cancelInspectorPick: cancelInspectorPick, normalizeWeProperties: normalizeWeProperties, evaluateWeCondition: evaluateWeCondition, computeLibraryModel: computeLibraryModel, computeQuickQueueItems: computeQuickQueueItems, externalStateSignature: externalStateSignature, updateStatusSignature: updateStatusSignature, MAX_UPLOAD_BYTES: MAX_UPLOAD_BYTES, CONFIG_THROTTLE_MS: CONFIG_THROTTLE_MS, API_TIMEOUT_MS: API_TIMEOUT_MS, VIRTUAL_SCROLL_THRESHOLD: VIRTUAL_SCROLL_THRESHOLD, OPEN_REGIONS_STORAGE_KEY: OPEN_REGIONS_STORAGE_KEY, REGION_UI_ORDER: REGION_UI_ORDER, REGION_RESET_EXTRA_KEYS: REGION_RESET_EXTRA_KEYS, EXTRA_COPY: EXTRA_COPY, store: store, hooks: hooks };
 })();
 
 const __prism_mod_5 = (function() {
@@ -17792,6 +17809,7 @@ const store = __prism_mod_3.store;
 const registerHooks = __prism_mod_3.registerHooks;
 const apiFetch = __prism_mod_3.apiFetch;
 const apiJson = __prism_mod_3.apiJson;
+const resolveStudioApiUrl = __prism_mod_3.resolveStudioApiUrl;
 const curLocale = __prism_mod_3.curLocale;
 const tr = __prism_mod_3.tr;
 const tx = __prism_mod_3.tx;
@@ -21760,7 +21778,7 @@ function bootPrismStudioApp() {
     if (typeof window.EventSource !== 'function' || rt.studioEventSource) return;
     try {
       // Partition Popout SSE (`?channel=popout`) from Aux Pane SSE (bare `/api/events`); NEVER put token in URL
-      const url = store.isPopoutMode ? '/api/events?channel=popout' : '/api/events';
+      const url = resolveStudioApiUrl(store.isPopoutMode ? '/api/events?channel=popout' : '/api/events');
       const es = new window.EventSource(url);
       rt.studioEventSource = es;
       const parseSseJson = (ev) => {
