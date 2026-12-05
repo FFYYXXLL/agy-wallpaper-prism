@@ -1104,7 +1104,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   fxTrailMode: 'dust',
   parallaxEnabled: false,
   parallaxStrength: 12,
-  triggerMode: 'both',
+  triggerMode: 'pill',
   debugPort: DEFAULT_DEBUG_PORT,
   language: 'zh',
 });

@@ -94,7 +94,7 @@
     pauseOnHidden: true,
     pauseOnBlur: false,
     libraryAnimatedThumbs: 'hover',
-    triggerMode: 'both',
+    triggerMode: 'pill',
     language: 'zh',
   };
 
@@ -2406,7 +2406,7 @@
   }
 
   function wantPrismPill() {
-    var mode = String(cfgVal('triggerMode') || 'both');
+    var mode = String(cfgVal('triggerMode') || 'pill');
     return mode === 'pill' || mode === 'both';
   }
 
@@ -2484,7 +2484,7 @@
 
   function isPillStale(preResolvedSlot) {
     if (destroyed || !mounted) return false;
-    var mode = String(cfgVal('triggerMode') || 'both');
+    var mode = String(cfgVal('triggerMode') || 'pill');
     var wantPill = mode === 'pill' || mode === 'both';
     var pill = doc.getElementById(PILL_ID);
     if (!wantPill) {
@@ -2494,7 +2494,7 @@
     if (!slot) {
       if (pill) return true;
       if (doc.getElementById(PILL_STYLE_ID)) return true;
-      if (mode === 'pill' && els.orb && els.orb.hidden) return true;
+      if (!W.__DSH_WALLPAPER_PRISM__ && mode === 'pill' && els.orb && els.orb.hidden) return true;
       return false;
     }
     if (!doc.getElementById(PILL_STYLE_ID)) return true;
@@ -2507,8 +2507,8 @@
   function syncPillRecovery(preResolvedSlot) {
     if (destroyed || !mounted) return false;
     var pillMounted = mountInlinePill(preResolvedSlot);
-    var mode = String(cfgVal('triggerMode') || 'both');
-    var showOrb = mode === 'corner' || mode === 'both' || (mode === 'pill' && !pillMounted);
+    var mode = String(cfgVal('triggerMode') || 'pill');
+    var showOrb = mode === 'corner' || mode === 'both' || (!W.__DSH_WALLPAPER_PRISM__ && mode === 'pill' && !pillMounted);
     var prevOrbHidden = els.orb ? Boolean(els.orb.hidden) : true;
     var nextOrbHidden = !showOrb;
     if (els.orb && prevOrbHidden !== nextOrbHidden) {
@@ -2634,8 +2634,8 @@
     if (!els.orb || !els.sheet) return;
     var hasPreSlot = preResolvedSlot === null || (preResolvedSlot && preResolvedSlot.nodeType === 1);
     var pillMounted = mountInlinePill(hasPreSlot ? preResolvedSlot : undefined);
-    var mode = String(cfgVal('triggerMode') || 'both');
-    var showOrb = mode === 'corner' || mode === 'both' || (mode === 'pill' && !pillMounted);
+    var mode = String(cfgVal('triggerMode') || 'pill');
+    var showOrb = mode === 'corner' || mode === 'both' || (!W.__DSH_WALLPAPER_PRISM__ && mode === 'pill' && !pillMounted);
     els.orb.hidden = !showOrb;
 
     var vw = Math.max(320, W.innerWidth || 1280);
@@ -2873,6 +2873,7 @@
       {
         type: 'button',
         class: 'prism-corner-orb',
+        hidden: true,
         title: 'Wallpaper Prism (Ctrl+Alt+W)',
         'aria-expanded': 'false',
         html: ICONS.prism + '<i></i>',
