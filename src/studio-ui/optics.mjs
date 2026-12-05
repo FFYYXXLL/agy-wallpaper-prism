@@ -482,7 +482,7 @@ export function resolveSimRegionSurface(comp, eff = getEffectiveConfig(), tokens
     }
   }
 
-  const isIslands = eff.layoutMode !== 'flush';
+  const isIslands = eff.layoutMode === 'islands';
   const bScale = eff.borders === 'off' ? 0 : eff.borders === 'subtle' ? 0.5 : 1;
   const baseBorderA = 0.14;
   const effectiveBorderStyle =

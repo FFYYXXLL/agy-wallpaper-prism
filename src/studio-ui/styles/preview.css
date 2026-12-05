@@ -134,7 +134,8 @@
   transition: padding 140ms var(--prism-ease-out), gap 140ms var(--prism-ease-out);
 }
 
-.mini-hub-shell[data-layout="flush"] {
+.mini-hub-shell[data-layout="flush"],
+.mini-hub-shell[data-layout="transparent"] {
   padding: 0;
   gap: 0;
 }
@@ -144,7 +145,8 @@
     gap: 3px;
     padding: 4px;
   }
-  .mini-hub-shell[data-layout="flush"] {
+  .mini-hub-shell[data-layout="flush"],
+  .mini-hub-shell[data-layout="transparent"] {
     gap: 0;
     padding: 0;
   }
@@ -253,10 +255,19 @@
   gap: 4px;
 }
 
-.mini-hub-shell[data-layout="flush"] .mini-sidebar {
+.mini-hub-shell[data-layout="flush"] .mini-sidebar,
+.mini-hub-shell[data-layout="transparent"] .mini-sidebar {
   border-radius: 0;
   border: none;
   border-right: 1px solid var(--prism-border-hairline);
+  box-shadow: none;
+}
+
+.mini-hub-shell[data-layout="transparent"] .mini-sidebar,
+.mini-hub-shell[data-layout="transparent"] .mini-center,
+.mini-hub-shell[data-layout="transparent"] .mini-aux {
+  border-radius: 0;
+  border: none;
   box-shadow: none;
 }
 

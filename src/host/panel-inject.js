@@ -321,8 +321,9 @@
       mute: '静音/开启声音',
       sceneLabel: 'SCENE',
       layoutLabel: 'LAYOUT',
-      flush: '紧凑一体 Flush',
-      islands: '浮岛画境 Islands',
+      flush: '紧凑 Flush',
+      islands: '浮岛 Islands',
+      transparent: '全透明 Clear',
       preset_crisp: '清雾',
       preset_crispTitle: '清透无雾 · 全局零毛玻璃模糊',
       preset_crystal: '通透',
@@ -447,6 +448,7 @@
       layoutLabel: 'LAYOUT',
       flush: 'Flush',
       islands: 'Islands',
+      transparent: 'Transparent',
       preset_crisp: 'Crisp',
       preset_crispTitle: 'Crisp Glass · Zero backdrop blur everywhere',
       preset_crystal: 'Crystal',
@@ -1047,6 +1049,7 @@
   function resolveEffectiveComponentStyle(compId, explicitStyle, cfg) {
     var norm = normalizeStyleValue(explicitStyle);
     if (norm) return norm;
+    if (cfg && cfg.layoutMode === 'transparent' && compId !== 'popover') return 'none';
     if (compId === 'codeBlock') {
       var cm = String((cfg && cfg.codeReadabilityMode) || DEFAULTS.codeReadabilityMode || 'translucent');
       if (cm === 'solid') return 'solid';
@@ -1131,7 +1134,10 @@
     var gf = clamp(Number.isFinite(gfRaw) ? (gfRaw > 0 && gfRaw < 1 ? gfRaw : gfRaw / 100) : 0.92, 0, 1);
     var cgfRaw = Number(c.chatGlassFidelity !== undefined ? c.chatGlassFidelity : DEFAULTS.chatGlassFidelity);
     var cgf = clamp(Number.isFinite(cgfRaw) ? (cgfRaw > 0 && cgfRaw < 1 ? cgfRaw : cgfRaw / 100) : 0.90, 0, 1);
-    var layoutMode = c.layoutMode === 'flush' ? 'flush' : 'islands';
+    var layoutMode = c.layoutMode === 'flush' ? 'flush' : c.layoutMode === 'transparent' ? 'transparent' : 'islands';
+    if (layoutMode === 'transparent' && comp !== 'popover' && effStyle === 'none') {
+      return 0;
+    }
 
     if (comp === 'assistantBubble') {
       if (effStyle === 'none') return 0;
@@ -3054,12 +3060,19 @@
         pushConfigPatch({ layoutMode: 'islands', islandGap: cfgVal('islandGap') || 8, preset: 'custom' }, true);
       },
     });
+    els.transparentBtn = h('button', {
+      type: 'button',
+      'data-layout': 'transparent',
+      onclick: function () {
+        pushConfigPatch({ layoutMode: 'transparent', preset: 'custom' }, true);
+      },
+    });
 
     var topdeck = h('div', { class: 'pp-topdeck' }, [
       h('div', { class: 'pp-deck-row' }, [h('span', { class: 'pp-micro', text: 'SCENE' }), h('div', { class: 'pp-presets' }, presetKids)]),
       h('div', { class: 'pp-deck-row' }, [
         h('span', { class: 'pp-micro', text: 'LAYOUT' }),
-        h('div', { class: 'pp-seg', role: 'radiogroup' }, [els.flushBtn, els.islandsBtn]),
+        h('div', { class: 'pp-seg', role: 'radiogroup' }, [els.flushBtn, els.islandsBtn, els.transparentBtn]),
       ]),
     ]);
 
@@ -3716,11 +3729,14 @@
       els.presetBtns[pid].title = pid === 'crisp' ? tr('preset_crispTitle') : tr('preset_' + pid);
       els.presetBtns[pid].setAttribute('aria-pressed', curPreset === pid ? 'true' : 'false');
     }
-    var lMode = cfgVal('layoutMode') === 'flush' ? 'flush' : 'islands';
+    var rawLMode = cfgVal('layoutMode');
+    var lMode = rawLMode === 'flush' ? 'flush' : rawLMode === 'transparent' ? 'transparent' : 'islands';
     els.flushBtn.textContent = tr('flush');
     els.flushBtn.setAttribute('aria-checked', lMode === 'flush' ? 'true' : 'false');
     els.islandsBtn.textContent = tr('islands');
     els.islandsBtn.setAttribute('aria-checked', lMode === 'islands' ? 'true' : 'false');
+    els.transparentBtn.textContent = tr('transparent');
+    els.transparentBtn.setAttribute('aria-checked', lMode === 'transparent' ? 'true' : 'false');
 
     // Tabs
     ['library', 'optics', 'status'].forEach(function (tid) {

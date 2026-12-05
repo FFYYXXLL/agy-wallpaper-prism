@@ -508,7 +508,7 @@ function renderCardSubgroupHtml(eff, tokens, isLight) {
   const fsBounds = REGION_FONT_SIZE_BOUNDS.card || { min: 10, max: 24 };
   const surf = resolveSimRegionSurface(rid, eff, tokens, isLight);
   const surfaceFill = surf?.rgba || 'rgba(20, 20, 24, 0.78)';
-  const radiusFallback = eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+  const radiusFallback = eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
   const fsFallback = eff.globalFontSize ?? 14;
   const customN = countRegionCustomProps(rid, eff);
   const styleInfo = formatRegionStyleBadge(rid, eff);
@@ -593,7 +593,7 @@ function renderStandardRegionBody(rid, eff, tokens, isLight) {
   const surf = resolveSimRegionSurface(rid, eff, tokens, isLight);
   const isSidebar = rid === 'sidebar';
   const isRightPane = rid === 'rightPane';
-  const radiusFallback = eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+  const radiusFallback = eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
 
   const fsKey = isSidebar ? 'sidebarFontSize' : `regions.${rid}.fontSize`;
   const fsVal = isSidebar ? (eff.sidebarFontSize ?? entry.fontSize ?? null) : (entry.fontSize ?? null);
@@ -826,6 +826,7 @@ function renderGlobalRegionBody(eff, polarity) {
         options: [
           { value: 'islands', label: tr('layout.islands') },
           { value: 'flush', label: tr('layout.flush') },
+          { value: 'transparent', label: tr('layout.transparent') },
         ],
       })}
       ${renderSliderRow({

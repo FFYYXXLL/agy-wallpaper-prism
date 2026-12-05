@@ -745,7 +745,7 @@ function buildRegionEdgeTokens({
   }
   const sf = computeShadowFactor(
     alpha,
-    isPopover ? Boolean(shadowsOn) : (layoutMode !== 'flush' && Boolean(shadowsOn)),
+    isPopover ? Boolean(shadowsOn) : (layoutMode === 'islands' && Boolean(shadowsOn)),
     elevation
   );
   const border = bf <= 0.001 ? 'transparent' : rgbaStr(ptRgb, baseBorderA * bf);
@@ -784,7 +784,7 @@ function buildRegionEdgeTokens({
 }
 
 function computeRadiiLocal(cfg) {
-  if (cfg.layoutMode === 'flush') {
+  if (cfg.layoutMode === 'flush' || cfg.layoutMode === 'transparent') {
     const fCtl = cfg.cornerStyle === 'sharp' ? 4 : cfg.cornerStyle === 'soft' ? 8 : 6;
     return { island: 0, sheet: 12, card: fCtl + 2, ctl: fCtl, xs: Math.max(2, fCtl - 2) };
   }
@@ -831,7 +831,7 @@ function buildPolarityTokenVarsCss(cfg, tok, isLight) {
   const contrastFloor = cfg.contrastFloor !== false;
   const wallTintMix = clampNum(cfg.wallTintMix ?? 0.06, 0, 0.22);
   const shadowsOn = cfg.shadows !== false;
-  const layoutMode = cfg.layoutMode === 'flush' ? 'flush' : 'islands';
+  const layoutMode = cfg.layoutMode === 'flush' ? 'flush' : cfg.layoutMode === 'transparent' ? 'transparent' : 'islands';
 
   const ptRgb = parseRgbTriplet(tok.ptRgb);
   const shadeRgb = parseRgbTriplet(tok.shadeRgb);
@@ -1444,7 +1444,7 @@ function buildPolarityTokenVarsCss(cfg, tok, isLight) {
   });
 
   const R = computeRadiiLocal(cfg);
-  const defaultTopbarPillRad = layoutMode === 'flush' ? R.ctl : Math.min(16, R.island);
+  const defaultTopbarPillRad = layoutMode === 'islands' ? Math.min(16, R.island) : R.ctl;
   const rTopbarPill = resolveRegionRadiusToken(regions.topbar.radius, `${defaultTopbarPillRad}px`);
   const rWco = wcoIsAuto ? rTopbarPill : resolveRegionRadiusToken(wcoEntry.radius, rTopbarPill);
   const rLeftIsland = resolveIslandCornerRadius(sbEntry.radius, cfg.leftSidebarRadius ?? cfg.leftCornerRadius, R.island);

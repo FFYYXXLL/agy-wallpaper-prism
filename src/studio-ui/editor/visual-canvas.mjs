@@ -269,6 +269,8 @@ function renderZoomAndPreviewTogglesHtml(eff) {
               data-action="set-enum" data-key="layoutMode" data-val="islands">${esc(isZh ? '浮岛' : 'Islands')}</button>
       <button type="button" class="prism-chip ${eff.layoutMode === 'flush' ? 'is-active' : ''}"
               data-action="set-enum" data-key="layoutMode" data-val="flush">${esc(isZh ? '平铺' : 'Flush')}</button>
+      <button type="button" class="prism-chip ${eff.layoutMode === 'transparent' ? 'is-active' : ''}"
+              data-action="set-enum" data-key="layoutMode" data-val="transparent">${esc(isZh ? '全透明' : 'Transparent')}</button>
       <button type="button" class="prism-chip ${store.canvasShowPopover ? 'is-active' : ''}"
               data-action="ve-toggle-popover">${esc(tr('editor.previewPopover'))}</button>
       <button type="button" class="prism-chip ${store.canvasShowEmptyLogo ? 'is-active' : ''}"

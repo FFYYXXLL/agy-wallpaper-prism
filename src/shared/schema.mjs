@@ -47,7 +47,7 @@ export const CANARY_STATES = Object.freeze(['idle', 'arming', 'healthy', 'trippe
 export const WALLPAPER_KINDS = Object.freeze(['image', 'video', 'slideshow', 'web', 'scene', 'none']);
 export const LIBRARY_KINDS = Object.freeze(['image', 'video', 'slideshow', 'web', 'scene']);
 export const CONTENT_RATINGS = Object.freeze(['everyone', 'pg13', 'mature', 'unrated']);
-export const LAYOUT_MODES = Object.freeze(['islands', 'flush']);
+export const LAYOUT_MODES = Object.freeze(['islands', 'flush', 'transparent']);
 export const TOPBAR_STYLES = Object.freeze(['pills', 'bar']);
 export const CORNER_STYLES = Object.freeze(['sharp', 'balanced', 'soft']);
 export const BORDER_MODES = Object.freeze(['on', 'subtle', 'off']);
@@ -1894,6 +1894,7 @@ export function resolveRegionEffectiveStyle(comp, entry = null, cfg = DEFAULT_CO
   const ent = entry && typeof entry === 'object' ? entry : (c.regions?.[comp] || c.surfaceTints?.[comp] || null);
   const explicit = sanitizeGlassStyle(ent?.style);
   if (explicit !== null) return explicit;
+  if (c.layoutMode === 'transparent' && comp !== 'popover') return 'none';
   if (comp === 'codeBlock') {
     if (c.codeReadabilityMode === 'solid') return 'solid';
     if (c.codeReadabilityMode === 'frosted') return 'frosted';
@@ -1938,7 +1939,11 @@ export function resolveComponentDefaultAlpha(comp, cfg = DEFAULT_CONFIG, isLight
   const g = num(c.glassOpacity, DEFAULT_CONFIG.glassOpacity, 0.15, 0.98, 3);
   const glassFid = normFidelity(c.glassFidelity, DEFAULT_CONFIG.glassFidelity);
   const chatFid = normFidelity(c.chatGlassFidelity, DEFAULT_CONFIG.chatGlassFidelity);
-  const layoutMode = c.layoutMode === 'flush' ? 'flush' : 'islands';
+  const layoutMode = c.layoutMode === 'flush' ? 'flush' : c.layoutMode === 'transparent' ? 'transparent' : 'islands';
+
+  if (layoutMode === 'transparent' && comp !== 'popover' && effStyle === 'none') {
+    return 0;
+  }
 
   if (comp === 'assistantBubble') {
     if (effStyle === 'none') return 0;

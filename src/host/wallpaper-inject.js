@@ -1562,6 +1562,7 @@
     var ent = entry && typeof entry === 'object' ? entry : (c.regions && c.regions[comp]) || (c.surfaceTints && c.surfaceTints[comp]) || null;
     var explicit = ent ? sanitizeGlassStyle(ent.style) : null;
     if (explicit !== null) return explicit;
+    if (c.layoutMode === 'transparent' && comp !== 'popover') return 'none';
     if (comp === 'codeBlock') {
       if (c.codeReadabilityMode === 'solid') return 'solid';
       if (c.codeReadabilityMode === 'frosted') return 'frosted';
@@ -1600,7 +1601,11 @@
     var g = clamp(num(c.glassOpacity, 0.76), 0.15, 0.98);
     var glassFid = normFidelity(c.glassFidelity, 92);
     var chatFid = normFidelity(c.chatGlassFidelity, 90);
-    var layoutMode = c.layoutMode === 'flush' ? 'flush' : 'islands';
+    var layoutMode = c.layoutMode === 'flush' ? 'flush' : c.layoutMode === 'transparent' ? 'transparent' : 'islands';
+
+    if (layoutMode === 'transparent' && comp !== 'popover' && effStyle === 'none') {
+      return 0;
+    }
 
     if (comp === 'assistantBubble') {
       if (effStyle === 'none') return 0;
@@ -1770,7 +1775,7 @@
     if (effStyle === 'crystal' && opts.borderStyle !== 'none' && opts.bScale > 0 && (opts.overrideBorderOp === null || opts.overrideBorderOp === undefined) && bf > 0) {
       bf = Math.min(1, bf * 1.35 + 0.08);
     }
-    var shadowsActive = opts.isPopover ? Boolean(opts.shadowsOn) : (opts.layoutMode !== 'flush' && Boolean(opts.shadowsOn));
+    var shadowsActive = opts.isPopover ? Boolean(opts.shadowsOn) : (opts.layoutMode === 'islands' && Boolean(opts.shadowsOn));
     var sf = computeShadowFactor(opts.alpha, shadowsActive, opts.elevation);
     var specMult = effStyle === 'crystal' ? 1.45 : effStyle === 'tinted' ? 0.40 : effStyle === 'solid' ? 0 : 1;
     var sheenMult = effStyle === 'crystal' ? 1.45 : effStyle === 'tinted' ? 0.40 : effStyle === 'solid' ? 0 : 1;
@@ -2356,7 +2361,7 @@
 
     return {
       wallpaperId: wid,
-      layoutMode: c.layoutMode === 'flush' ? 'flush' : 'islands',
+      layoutMode: c.layoutMode === 'flush' ? 'flush' : c.layoutMode === 'transparent' ? 'transparent' : 'islands',
       islandGap: clamp(num(c.islandGap, 8), 0, 20),
       workspacePad: clamp(num(c.workspacePad, 8), 0, 20),
       cornerStyle: corners,
@@ -2482,7 +2487,7 @@
   }
 
   function computeRadii(cfg) {
-    if (cfg.layoutMode === 'flush') {
+    if (cfg.layoutMode === 'flush' || cfg.layoutMode === 'transparent') {
       var fCtl = cfg.cornerStyle === 'sharp' ? 4 : cfg.cornerStyle === 'soft' ? 8 : 6;
       return { island: 0, sheet: 12, card: fCtl + 2, ctl: fCtl, xs: Math.max(2, fCtl - 2) };
     }
@@ -2898,7 +2903,7 @@
           ? clamp(Math.round(rightNum), 0, 28) + 'px'
           : R.island + 'px'
     );
-    var defaultTopbarPillRad = cfg.layoutMode === 'flush' ? R.ctl : Math.min(16, R.island);
+    var defaultTopbarPillRad = cfg.layoutMode === 'islands' ? Math.min(16, R.island) : R.ctl;
     var topbarRad = resolveCustomRadius(regions.topbar, defaultTopbarPillRad + 'px');
     var wcoRad = wcoIsAuto ? topbarRad : resolveCustomRadius(wcoEntry, topbarRad);
     var workspaceRad = resolveCustomRadius(regions.workspace, R.island + 'px');
@@ -4579,6 +4584,22 @@
         '  box-shadow: var(--prism-shadow-right-pane, var(--prism-shadow-island)) !important;\n' +
         '}'
       );
+    } else if (cfg.layoutMode === 'transparent') {
+      out.push(
+        GW + '[data-prism-layout="transparent"] [data-testid="title-menu-bar"]' + NOT_HOLE + ' {\n' +
+        '  width: auto !important;\n' +
+        '  margin-right: var(--prism-wco-inset-right, 0px) !important;\n' +
+        '}\n' +
+        GW + '[data-prism-layout="transparent"] :is([data-testid="sidebar-split"], [data-testid="aux-pane-split"]) > div:nth-child(2) {\n' +
+        '  width: 0px !important;\n' +
+        '  background: transparent !important;\n' +
+        '  border: none !important;\n' +
+        '}\n' +
+        GW + '[data-prism-layout="transparent"] :is([data-testid="sidebar-split"] > div:first-child, .agy-sidebar, aside[data-side-panel-body], [data-testid="aux-pane-split"] > :is(div, main, section):first-child, .agy-shell > main, [data-side-panel-strip], .agy-sheet [data-side-panel-body])' + NOT_HOLE + ' {\n' +
+        '  border-color: transparent !important;\n' +
+        '  box-shadow: none !important;\n' +
+        '}'
+      );
     } else {
       out.push(
         GW + '[data-prism-layout="flush"] [data-testid="title-menu-bar"]' + NOT_HOLE + ' {\n' +
@@ -5002,7 +5023,7 @@
       '  -webkit-backdrop-filter: var(--prism-popover-backdrop) !important;',
       '  border-color: var(--prism-border-popover) !important;',
       '}',
-      // Floating Islands layout for DSH Desktop & Web
+      // Floating Islands vs Full Transparent layout for DSH Desktop & Web
       (cfg.layoutMode === 'islands'
         ? DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ' {\n' +
           '  padding: var(--prism-workspace-pad, 8px) !important;\n' +
@@ -5026,7 +5047,27 @@
           '  border-radius: var(--prism-r-right-island, var(--prism-r-island)) !important;\n' +
           '  box-shadow: var(--prism-shadow-right-pane, var(--prism-shadow-island)) !important;\n' +
           '}'
-        : ''),
+        : cfg.layoutMode === 'transparent'
+          ? DSH_GW + '[data-prism-layout="transparent"] ' + DSH_FRAME + ' {\n' +
+            '  padding: 0 !important;\n' +
+            '  column-gap: 0 !important;\n' +
+            '}\n' +
+            DSH_GW + '[data-prism-layout="transparent"] ' + DSH_FRAME + ' > :first-child,\n' +
+            DSH_GW + '[data-prism-layout="transparent"] ' + DSH_FRAME + ' > :nth-child(2),\n' +
+            DSH_GW + '[data-prism-layout="transparent"] [data-rightbar-col] [data-dockkit-host="dock"] {\n' +
+            '  border-color: transparent !important;\n' +
+            '  box-shadow: none !important;\n' +
+            '}\n' +
+            DSH_GW + '[data-prism-layout="transparent"] [data-composer-card] {\n' +
+            '  border-color: rgba(var(--prism-pt-rgb), 0.16) !important;\n' +
+            '  box-shadow: none !important;\n' +
+            '}\n' +
+            DSH_GW + '[data-prism-layout="transparent"] [data-chat-flow-kind="user"] [class*="_bubble_"],\n' +
+            DSH_GW + '[data-prism-layout="transparent"] :is(.md-code-block, [data-diff], [data-read], [data-search], [data-terminal]) {\n' +
+            '  border-color: rgba(var(--prism-pt-rgb), 0.13) !important;\n' +
+            '  box-shadow: none !important;\n' +
+            '}'
+          : ''),
     ];
     out.push(dshRules.filter(Boolean).join('\n'));
 
@@ -9231,7 +9272,7 @@
     var wcoVisibleRight = wcoRect
       ? (Number.isFinite(Number(wcoRect.right)) ? Number(wcoRect.right) : Number(wcoRect.x || 0) + Number(wcoRect.width || 0))
       : 0;
-    var isIslands = state.cfg.layoutMode !== 'flush';
+    var isIslands = state.cfg.layoutMode === 'islands';
     var islandGap = isIslands ? num(state.cfg.islandGap, 8) : 0;
     var minLeft = Math.max(barRect.left, macTrafficLightRight);
     var maxRight =
@@ -9693,7 +9734,7 @@
     var wcoH = Math.round(Number(rect.height) || TARGET_WCO_HEIGHT);
     if (!Number.isFinite(wcoH) || wcoH < 20) wcoH = TARGET_WCO_HEIGHT;
 
-    var isIslands = state.cfg.layoutMode !== 'flush';
+    var isIslands = state.cfg.layoutMode === 'islands';
     var padTop = isIslands ? Math.min(2, Math.max(0, Math.round(num(state.cfg.workspacePad, 8)))) : 0;
     var padRight = isIslands ? Math.min(4, Math.max(0, Math.round(num(state.cfg.workspacePad, 8)))) : 0;
     var pillW = isIslands ? Math.max(40, wcoW - padRight) : wcoW;

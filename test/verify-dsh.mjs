@@ -210,7 +210,27 @@ async function main() {
       const rpcJson = await rpcRes.json();
       assert.equal(rpcJson.ok, true);
       assert.equal(rpcJson.result?.hostStatus?.dshNative, true);
-      return `stage=${Math.round(stageJs.length / 1024)}KB, panel=${Math.round(panelJs.length / 1024)}KB`;
+
+      // Verify `transparent` layoutMode schema & RPC persistence + default zero-alpha optics
+      const setLayoutRes = await fetch(`${baseUrl}${boot.hostBaseUrl}/rpc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: 't-layout', method: 'config.set', params: { layoutMode: 'transparent', flush: true } }),
+      });
+      assert.equal(setLayoutRes.status, 200);
+      const setLayoutJson = await setLayoutRes.json();
+      assert.equal(setLayoutJson.ok, true);
+      assert.equal(setLayoutJson.result?.config?.layoutMode, 'transparent');
+
+      const schema = await import('../src/shared/schema.mjs');
+      assert.ok(schema.LAYOUT_MODES.includes('transparent'));
+      const tCfg = schema.sanitizeConfig({ layoutMode: 'transparent' });
+      assert.equal(tCfg.layoutMode, 'transparent');
+      assert.equal(schema.resolveComponentDefaultAlpha('sidebar', tCfg, false), 0);
+      assert.equal(schema.resolveComponentDefaultAlpha('workspace', tCfg, false), 0);
+      assert.equal(schema.resolveComponentDefaultAlpha('composer', tCfg, false), 0);
+      assert.ok(schema.resolveComponentDefaultAlpha('popover', tCfg, false) >= 0.9);
+      return `stage=${Math.round(stageJs.length / 1024)}KB, panel=${Math.round(panelJs.length / 1024)}KB, transparent=OK`;
     });
 
     await test('Host SSE stream connects, stays live, and dispatches inspector-pick / inspector-done', async () => {

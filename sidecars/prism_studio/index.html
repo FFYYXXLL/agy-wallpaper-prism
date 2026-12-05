@@ -2822,7 +2822,8 @@ button, input, select, textarea {
   transition: padding 140ms var(--prism-ease-out), gap 140ms var(--prism-ease-out);
 }
 
-.mini-hub-shell[data-layout="flush"] {
+.mini-hub-shell[data-layout="flush"],
+.mini-hub-shell[data-layout="transparent"] {
   padding: 0;
   gap: 0;
 }
@@ -2832,7 +2833,8 @@ button, input, select, textarea {
     gap: 3px;
     padding: 4px;
   }
-  .mini-hub-shell[data-layout="flush"] {
+  .mini-hub-shell[data-layout="flush"],
+  .mini-hub-shell[data-layout="transparent"] {
     gap: 0;
     padding: 0;
   }
@@ -2941,10 +2943,19 @@ button, input, select, textarea {
   gap: 4px;
 }
 
-.mini-hub-shell[data-layout="flush"] .mini-sidebar {
+.mini-hub-shell[data-layout="flush"] .mini-sidebar,
+.mini-hub-shell[data-layout="transparent"] .mini-sidebar {
   border-radius: 0;
   border: none;
   border-right: 1px solid var(--prism-border-hairline);
+  box-shadow: none;
+}
+
+.mini-hub-shell[data-layout="transparent"] .mini-sidebar,
+.mini-hub-shell[data-layout="transparent"] .mini-center,
+.mini-hub-shell[data-layout="transparent"] .mini-aux {
+  border-radius: 0;
+  border: none;
   box-shadow: none;
 }
 
@@ -5401,7 +5412,7 @@ const CANARY_STATES = Object.freeze(['idle', 'arming', 'healthy', 'tripped']);
 const WALLPAPER_KINDS = Object.freeze(['image', 'video', 'slideshow', 'web', 'scene', 'none']);
 const LIBRARY_KINDS = Object.freeze(['image', 'video', 'slideshow', 'web', 'scene']);
 const CONTENT_RATINGS = Object.freeze(['everyone', 'pg13', 'mature', 'unrated']);
-const LAYOUT_MODES = Object.freeze(['islands', 'flush']);
+const LAYOUT_MODES = Object.freeze(['islands', 'flush', 'transparent']);
 const TOPBAR_STYLES = Object.freeze(['pills', 'bar']);
 const CORNER_STYLES = Object.freeze(['sharp', 'balanced', 'soft']);
 const BORDER_MODES = Object.freeze(['on', 'subtle', 'off']);
@@ -7210,6 +7221,7 @@ function resolveRegionEffectiveStyle(comp, entry = null, cfg = DEFAULT_CONFIG) {
   const ent = entry && typeof entry === 'object' ? entry : (c.regions?.[comp] || c.surfaceTints?.[comp] || null);
   const explicit = sanitizeGlassStyle(ent?.style);
   if (explicit !== null) return explicit;
+  if (c.layoutMode === 'transparent' && comp !== 'popover') return 'none';
   if (comp === 'codeBlock') {
     if (c.codeReadabilityMode === 'solid') return 'solid';
     if (c.codeReadabilityMode === 'frosted') return 'frosted';
@@ -7254,7 +7266,11 @@ function resolveComponentDefaultAlpha(comp, cfg = DEFAULT_CONFIG, isLight = fals
   const g = num(c.glassOpacity, DEFAULT_CONFIG.glassOpacity, 0.15, 0.98, 3);
   const glassFid = normFidelity(c.glassFidelity, DEFAULT_CONFIG.glassFidelity);
   const chatFid = normFidelity(c.chatGlassFidelity, DEFAULT_CONFIG.chatGlassFidelity);
-  const layoutMode = c.layoutMode === 'flush' ? 'flush' : 'islands';
+  const layoutMode = c.layoutMode === 'flush' ? 'flush' : c.layoutMode === 'transparent' ? 'transparent' : 'islands';
+
+  if (layoutMode === 'transparent' && comp !== 'popover' && effStyle === 'none') {
+    return 0;
+  }
 
   if (comp === 'assistantBubble') {
     if (effStyle === 'none') return 0;
@@ -7847,6 +7863,7 @@ const DICT = Object.freeze({
     'layout.mode': '面板布局模式',
     'layout.islands': '浮岛画境 Islands',
     'layout.flush': '紧凑一体 Flush',
+    'layout.transparent': '全透明 Clear',
     'layout.islandGap': '浮岛间距',
     'layout.workspacePad': '窗口外边距',
     'layout.cornerStyle': '同心圆角风格',
@@ -8393,6 +8410,7 @@ const DICT = Object.freeze({
     'layout.mode': 'Panel Layout Mode',
     'layout.islands': 'Floating Islands',
     'layout.flush': 'Flush Integrated',
+    'layout.transparent': 'Full Transparent',
     'layout.islandGap': 'Island Gap',
     'layout.workspacePad': 'Workspace Margin',
     'layout.cornerStyle': 'Concentric Corners',
@@ -11326,7 +11344,7 @@ function resolveSimRegionSurface(comp, eff = getEffectiveConfig(), tokens = null
     }
   }
 
-  const isIslands = eff.layoutMode !== 'flush';
+  const isIslands = eff.layoutMode === 'islands';
   const bScale = eff.borders === 'off' ? 0 : eff.borders === 'subtle' ? 0.5 : 1;
   const baseBorderA = 0.14;
   const effectiveBorderStyle =
@@ -14586,7 +14604,7 @@ function renderCardSubgroupHtml(eff, tokens, isLight) {
   const fsBounds = REGION_FONT_SIZE_BOUNDS.card || { min: 10, max: 24 };
   const surf = resolveSimRegionSurface(rid, eff, tokens, isLight);
   const surfaceFill = surf?.rgba || 'rgba(20, 20, 24, 0.78)';
-  const radiusFallback = eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+  const radiusFallback = eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
   const fsFallback = eff.globalFontSize ?? 14;
   const customN = countRegionCustomProps(rid, eff);
   const styleInfo = formatRegionStyleBadge(rid, eff);
@@ -14671,7 +14689,7 @@ function renderStandardRegionBody(rid, eff, tokens, isLight) {
   const surf = resolveSimRegionSurface(rid, eff, tokens, isLight);
   const isSidebar = rid === 'sidebar';
   const isRightPane = rid === 'rightPane';
-  const radiusFallback = eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+  const radiusFallback = eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
 
   const fsKey = isSidebar ? 'sidebarFontSize' : `regions.${rid}.fontSize`;
   const fsVal = isSidebar ? (eff.sidebarFontSize ?? entry.fontSize ?? null) : (entry.fontSize ?? null);
@@ -14904,6 +14922,7 @@ function renderGlobalRegionBody(eff, polarity) {
         options: [
           { value: 'islands', label: tr('layout.islands') },
           { value: 'flush', label: tr('layout.flush') },
+          { value: 'transparent', label: tr('layout.transparent') },
         ],
       })}
       ${renderSliderRow({
@@ -16899,7 +16918,7 @@ function renderRegionInspectorHtml(regionId = store.selectedRegion) {
   const isZh = curLocale() === 'zh';
 
   const radiusFallback =
-    eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+    eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
   const fsKey = rid === 'sidebar' ? 'sidebarFontSize' : `regions.${rid}.fontSize`;
   const fsVal = rid === 'sidebar' ? (eff.sidebarFontSize ?? entry.fontSize ?? null) : (entry.fontSize ?? null);
   const fsFallback = eff.globalFontSize ?? (rid === 'sidebar' ? 13 : 14);
@@ -17455,6 +17474,8 @@ function renderZoomAndPreviewTogglesHtml(eff) {
               data-action="set-enum" data-key="layoutMode" data-val="islands">${esc(isZh ? '浮岛' : 'Islands')}</button>
       <button type="button" class="prism-chip ${eff.layoutMode === 'flush' ? 'is-active' : ''}"
               data-action="set-enum" data-key="layoutMode" data-val="flush">${esc(isZh ? '平铺' : 'Flush')}</button>
+      <button type="button" class="prism-chip ${eff.layoutMode === 'transparent' ? 'is-active' : ''}"
+              data-action="set-enum" data-key="layoutMode" data-val="transparent">${esc(isZh ? '全透明' : 'Transparent')}</button>
       <button type="button" class="prism-chip ${store.canvasShowPopover ? 'is-active' : ''}"
               data-action="ve-toggle-popover">${esc(tr('editor.previewPopover'))}</button>
       <button type="button" class="prism-chip ${store.canvasShowEmptyLogo ? 'is-active' : ''}"

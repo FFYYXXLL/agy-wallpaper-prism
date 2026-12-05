@@ -157,7 +157,7 @@ export function renderRegionInspectorHtml(regionId = store.selectedRegion) {
   const isZh = curLocale() === 'zh';
 
   const radiusFallback =
-    eff.layoutMode === 'flush' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
+    eff.layoutMode !== 'islands' ? 0 : eff.cornerStyle === 'sharp' ? 6 : eff.cornerStyle === 'soft' ? 16 : 12;
   const fsKey = rid === 'sidebar' ? 'sidebarFontSize' : `regions.${rid}.fontSize`;
   const fsVal = rid === 'sidebar' ? (eff.sidebarFontSize ?? entry.fontSize ?? null) : (entry.fontSize ?? null);
   const fsFallback = eff.globalFontSize ?? (rid === 'sidebar' ? 13 : 14);
