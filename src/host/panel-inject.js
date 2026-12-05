@@ -350,6 +350,7 @@
       schemeLabel: '棱镜配色方案',
       accentLabel: '强调色来源',
       s_glassOpacity: '界面不透明度',
+      s_composerOpacity: '输入栏不透明度',
       s_glassBlur: '毛玻璃模糊',
       s_sidebarOpacity: '侧栏玻璃不透明度',
       s_sidebarBlur: '侧栏毛玻璃模糊',
@@ -475,6 +476,7 @@
       schemeLabel: 'Color Scheme',
       accentLabel: 'Accent Mode',
       s_glassOpacity: 'Glass Opacity',
+      s_composerOpacity: 'Input Bar Opacity',
       s_glassBlur: 'Backdrop Blur',
       s_sidebarOpacity: 'Sidebar Opacity',
       s_sidebarBlur: 'Sidebar Blur',
@@ -3256,7 +3258,74 @@
     });
     accRow.appendChild(els.customColorInp);
 
+    // Dedicated quick slider for composer opacity when Full Transparent layout is active
+    var transCompLabel = h('span', { class: 'pp-slabel' });
+    var transCompVal = h('span', { class: 'pp-sval' });
+    var transCompRst = h('button', {
+      type: 'button',
+      class: 'pp-rst',
+      'data-reset-key': 'regions.composer.opacity',
+      html: ICONS.reset,
+      onclick: function () {
+        pushConfigPatch(
+          {
+            preset: 'custom',
+            regions: { composer: { opacity: null } },
+            surfaceTints: { composer: { opacity: null } },
+          },
+          true
+        );
+      },
+    });
+    var transCompRange = h('input', {
+      type: 'range',
+      class: 'pp-range',
+      'data-testid': 'prism-transparent-composer-opacity',
+      'data-slider-key': 'regions.composer.opacity',
+      'data-dirty': 'false',
+      min: 0,
+      max: 0.98,
+      step: 0.01,
+      oninput: function () {
+        var v = Number(transCompRange.value);
+        pushConfigPatch(
+          {
+            preset: 'custom',
+            regions: { composer: { opacity: v } },
+            surfaceTints: { composer: { opacity: v } },
+          },
+          false
+        );
+      },
+      onchange: function () {
+        var v = Number(transCompRange.value);
+        pushConfigPatch(
+          {
+            preset: 'custom',
+            regions: { composer: { opacity: v } },
+            surfaceTints: { composer: { opacity: v } },
+          },
+          true
+        );
+      },
+    });
+    els.transComposerOpRow = h(
+      'div',
+      { class: 'pp-srow', 'data-dirty': 'false', 'data-testid': 'prism-transparent-composer-row', hidden: true },
+      [transCompLabel, transCompVal, transCompRst, transCompRange]
+    );
+    els.transComposerOp = {
+      row: els.transComposerOpRow,
+      label: transCompLabel,
+      val: transCompVal,
+      rst: transCompRst,
+      range: transCompRange,
+      min: 0,
+      max: 0.98,
+    };
+
     var slidersSec = h('div', { class: 'pp-sec' }, [
+      els.transComposerOpRow,
       buildSliderRow('glassOpacity', 0.15, 0.98, 0.01, function (v) { return Math.round(v * 100) + '%'; }),
       buildSliderRow('glassBlur', 0, 64, 1, function (v) { return Math.round(v) + ' px'; }),
       buildSliderRow('sidebarBlur', 0, 64, 1, function (v) { return Math.round(v) + ' px'; }, 'glassBlur'),
@@ -3828,9 +3897,38 @@
       }
     }
 
-    // Per-Component Glass Depth Accordion (12 components with resolveComponentDefaultAlpha Auto-follow & style cycler)
+    // Dedicated Input Bar Opacity shortcut in Quick Panel when Full Transparent layout is active
     var effOptics = effectiveOpticsCfg();
     var isLightTheme = store.theme === 'light';
+    if (els.transComposerOp) {
+      var tc = els.transComposerOp;
+      var showTransComp = lMode === 'transparent';
+      tc.row.hidden = !showTransComp;
+      tc.label.textContent = tr('s_composerOpacity');
+      tc.rst.title = tr('resetTip');
+      var tcRaw = readComponentOpacity('composer');
+      var tcDragging = doc.activeElement === tc.range;
+      if (tcRaw === null) {
+        var tcDef = resolveComponentDefaultAlpha('composer', effOptics, isLightTheme);
+        var tcClamped = clamp(tcDef, tc.min, tc.max);
+        var tcPct = ((tcClamped - tc.min) / (tc.max - tc.min)) * 100;
+        tc.val.textContent = tr('autoFollowPrefix') + Math.round(tcClamped * 100) + '%';
+        if (!tcDragging) tc.range.value = String(tcClamped);
+        tc.range.style.setProperty('--pct', tcPct.toFixed(1) + '%');
+        tc.row.setAttribute('data-dirty', 'false');
+        tc.range.setAttribute('data-dirty', 'false');
+      } else {
+        var tcVal = clamp(tcRaw, tc.min, tc.max);
+        var tcValPct = ((tcVal - tc.min) / (tc.max - tc.min)) * 100;
+        tc.val.textContent = Math.round(tcVal * 100) + '%';
+        if (!tcDragging) tc.range.value = String(tcVal);
+        tc.range.style.setProperty('--pct', tcValPct.toFixed(1) + '%');
+        tc.row.setAttribute('data-dirty', 'true');
+        tc.range.setAttribute('data-dirty', 'true');
+      }
+    }
+
+    // Per-Component Glass Depth Accordion (12 components with resolveComponentDefaultAlpha Auto-follow & style cycler)
     var wcoDisabled = cfgVal('transparentWindowControls') === false;
     var customCompCount = 0;
     if (els.compSummaryTitle) els.compSummaryTitle.textContent = tr('compTitle');

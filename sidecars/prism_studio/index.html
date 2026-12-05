@@ -7864,6 +7864,8 @@ const DICT = Object.freeze({
     'layout.islands': '浮岛画境 Islands',
     'layout.flush': '紧凑一体 Flush',
     'layout.transparent': '全透明 Clear',
+    'layout.transparentComposerOpacity': '输入栏不透明度',
+    'layout.transparentComposerOpacityHint': '全透明布局下可单独调节底部输入栏底色不透明度（0% 为完全透明，上调可提升输入文字可读性）',
     'layout.islandGap': '浮岛间距',
     'layout.workspacePad': '窗口外边距',
     'layout.cornerStyle': '同心圆角风格',
@@ -8411,6 +8413,8 @@ const DICT = Object.freeze({
     'layout.islands': 'Floating Islands',
     'layout.flush': 'Flush Integrated',
     'layout.transparent': 'Full Transparent',
+    'layout.transparentComposerOpacity': 'Input Bar Opacity',
+    'layout.transparentComposerOpacityHint': 'Adjust the bottom composer background opacity independently in Full Transparent layout (0% = fully clear, higher improves input readability)',
     'layout.islandGap': 'Island Gap',
     'layout.workspacePad': 'Workspace Margin',
     'layout.cornerStyle': 'Concentric Corners',
@@ -11332,7 +11336,9 @@ function resolveSimRegionSurface(comp, eff = getEffectiveConfig(), tokens = null
           ? false
           : comp === 'assistantBubble' && effEdgeStyle === 'none'
             ? false
-            : eff.glassSurfaces === false;
+            : eff.layoutMode === 'transparent' && effEdgeStyle === 'none'
+              ? false
+              : eff.glassSurfaces === false;
     if (solidChrome) {
       alpha = 1;
     } else if (entry.opacity !== null && entry.opacity !== undefined) {
@@ -14925,6 +14931,28 @@ function renderGlobalRegionBody(eff, polarity) {
           { value: 'transparent', label: tr('layout.transparent') },
         ],
       })}
+      ${
+        eff.layoutMode === 'transparent'
+          ? renderSliderRow({
+              key: 'regions.composer.opacity',
+              label: tr('layout.transparentComposerOpacity'),
+              value: getRegionEntry(eff, 'composer').opacity ?? null,
+              defaultValue: 0,
+              fallbackValue: 0,
+              nullable: true,
+              region: 'composer',
+              prop: 'opacity',
+              resetAction: 'reset-region-prop',
+              min: 0,
+              max: 0.98,
+              step: 0.01,
+              scale: 100,
+              decimals: 0,
+              suffix: ' %',
+              hint: tr('layout.transparentComposerOpacityHint'),
+            })
+          : ''
+      }
       ${renderSliderRow({
         key: 'islandGap',
         label: tr('layout.islandGap'),

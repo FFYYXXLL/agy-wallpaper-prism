@@ -829,6 +829,28 @@ function renderGlobalRegionBody(eff, polarity) {
           { value: 'transparent', label: tr('layout.transparent') },
         ],
       })}
+      ${
+        eff.layoutMode === 'transparent'
+          ? renderSliderRow({
+              key: 'regions.composer.opacity',
+              label: tr('layout.transparentComposerOpacity'),
+              value: getRegionEntry(eff, 'composer').opacity ?? null,
+              defaultValue: 0,
+              fallbackValue: 0,
+              nullable: true,
+              region: 'composer',
+              prop: 'opacity',
+              resetAction: 'reset-region-prop',
+              min: 0,
+              max: 0.98,
+              step: 0.01,
+              scale: 100,
+              decimals: 0,
+              suffix: ' %',
+              hint: tr('layout.transparentComposerOpacityHint'),
+            })
+          : ''
+      }
       ${renderSliderRow({
         key: 'islandGap',
         label: tr('layout.islandGap'),

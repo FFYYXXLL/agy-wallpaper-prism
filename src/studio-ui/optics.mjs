@@ -470,7 +470,9 @@ export function resolveSimRegionSurface(comp, eff = getEffectiveConfig(), tokens
           ? false
           : comp === 'assistantBubble' && effEdgeStyle === 'none'
             ? false
-            : eff.glassSurfaces === false;
+            : eff.layoutMode === 'transparent' && effEdgeStyle === 'none'
+              ? false
+              : eff.glassSurfaces === false;
     if (solidChrome) {
       alpha = 1;
     } else if (entry.opacity !== null && entry.opacity !== undefined) {

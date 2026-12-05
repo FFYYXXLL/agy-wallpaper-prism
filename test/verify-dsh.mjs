@@ -230,7 +230,55 @@ async function main() {
       assert.equal(schema.resolveComponentDefaultAlpha('workspace', tCfg, false), 0);
       assert.equal(schema.resolveComponentDefaultAlpha('composer', tCfg, false), 0);
       assert.ok(schema.resolveComponentDefaultAlpha('popover', tCfg, false) >= 0.9);
-      return `stage=${Math.round(stageJs.length / 1024)}KB, panel=${Math.round(panelJs.length / 1024)}KB, transparent=OK`;
+
+      // Verify DSH titlebar clearance across ALL 3 layouts (`islands`, `flush`, `transparent`) & DSH WCO guard
+      assert.ok(stageJs.includes('[data-windows-titlebar]'), 'missing [data-windows-titlebar] clearance rule in stage.js');
+      assert.ok(stageJs.includes('--dsh-windows-titlebar-height, 40px'), 'missing 40px DSH titlebar height clearance');
+      assert.ok(stageJs.includes('[data-prism-layout="islands"][data-windows-titlebar]'), 'missing islands titlebar clearance');
+      assert.ok(stageJs.includes('[data-prism-layout="transparent"][data-windows-titlebar]'), 'missing transparent titlebar clearance');
+      assert.ok(stageJs.includes('[data-prism-layout="flush"][data-windows-titlebar]'), 'missing flush titlebar clearance');
+      assert.ok(stageJs.includes('isDshHostRuntime'), 'missing DSH runtime guard for Antigravity WCO/topbar pills');
+      assert.ok(panelJs.includes('prism-transparent-composer-opacity'), 'missing dedicated composer opacity slider in panel.js');
+
+      // Verify composer opacity override works in transparent mode via RPC & host CSS tokens (even when glassSurfaces=false)
+      const setCompRes = await fetch(`${baseUrl}${boot.hostBaseUrl}/rpc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 't-comp-op',
+          method: 'config.set',
+          params: {
+            layoutMode: 'transparent',
+            glassSurfaces: false,
+            regions: { composer: { opacity: 0.45 } },
+            surfaceTints: { composer: { opacity: 0.45 } },
+            flush: true,
+          },
+        }),
+      });
+      assert.equal(setCompRes.status, 200);
+      const setCompJson = await setCompRes.json();
+      assert.equal(setCompJson.ok, true);
+      assert.equal(setCompJson.result?.config?.layoutMode, 'transparent');
+      assert.equal(setCompJson.result?.config?.regions?.composer?.opacity, 0.45);
+
+      const hostMod = await import('../src/host/index.mjs');
+      const cssOut = hostMod.buildStaticPrismCss({
+        config: schema.sanitizeConfig({
+          layoutMode: 'transparent',
+          glassSurfaces: false,
+          regions: { composer: { opacity: 0.45 } },
+        }),
+      });
+      assert.match(cssOut, /--prism-surface-composer:\s*rgba\([^)]+,\s*0\.450?\)/, 'composer opacity 0.45 not applied in transparent mode');
+      assert.match(cssOut, /--prism-surface-sidebar:\s*rgba\([^)]+,\s*0(?:\.000)?\)/, 'sidebar should stay 0 alpha in transparent mode');
+      assert.match(cssOut, /--prism-surface-chat:\s*rgba\([^)]+,\s*0(?:\.000)?\)/, 'workspace should stay 0 alpha in transparent mode');
+
+      const i18nMod = await import('../src/shared/i18n.mjs');
+      const zhKeys = Object.keys(i18nMod.DICT.zh).sort();
+      const enKeys = Object.keys(i18nMod.DICT.en).sort();
+      assert.deepEqual(zhKeys, enKeys, 'i18n zh/en key parity mismatch');
+      return `stage=${Math.round(stageJs.length / 1024)}KB, panel=${Math.round(panelJs.length / 1024)}KB, titlebar+composerOp=OK`;
     });
 
     await test('Host SSE stream connects, stays live, and dispatches inspector-pick / inspector-done', async () => {

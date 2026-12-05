@@ -867,7 +867,10 @@ function buildPolarityTokenVarsCss(cfg, tok, isLight) {
           ? clampNum(defaultQuickPanelBase * 0.88, 0.5, 0.99)
           : defaultQuickPanelBase;
 
-  const regionSolidChrome = (entry) => (entry.glassEnabled === true ? false : solidChrome);
+  const regionSolidChrome = (entry) =>
+    entry.glassEnabled === true || (layoutMode === 'transparent' && (!entry.style || entry.style === 'none'))
+      ? false
+      : solidChrome;
 
   const topbarRes = resolveComponentSurfaceLocal({
     entry: regions.topbar,

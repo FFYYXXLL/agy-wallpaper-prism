@@ -2572,6 +2572,7 @@
       if (comp === 'popover') return false;
       if (entry && entry.glassEnabled === true) return false;
       if (comp === 'assistantBubble' && effStyle === 'none') return false;
+      if (cfg.layoutMode === 'transparent' && effStyle === 'none') return false;
       return solidChrome;
     }
     function buildRegionSurf(comp, entry, effStyle, defaultRgb, baseWallW) {
@@ -4904,7 +4905,6 @@
       '}',
       DSH_GW + ' ' + DSH_FRAME + ' > :first-child > * {',
       '  position: relative;',
-      '  z-index: 1;',
       '}',
       // Region 4: Center Workspace column (::before carrier so portalled/fixed children are never trapped)
       DSH_GW + ' ' + DSH_FRAME + ' > :nth-child(2) {',
@@ -4928,7 +4928,6 @@
       '}',
       DSH_GW + ' ' + DSH_FRAME + ' > :nth-child(2) > * {',
       '  position: relative;',
-      '  z-index: 1;',
       '}',
       // Region 5: User Message Bubble
       DSH_GW + ' [data-chat-flow-kind="user"] [class*="_bubble_"] {',
@@ -5023,10 +5022,22 @@
       '  -webkit-backdrop-filter: var(--prism-popover-backdrop) !important;',
       '  border-color: var(--prism-border-popover) !important;',
       '}',
-      // Floating Islands vs Full Transparent layout for DSH Desktop & Web
+      // Preserve DSH Windows / Linux Wayland-CSD 40px caption bar clearance across ALL 3 layouts
+      DSH_GW + '[data-windows-titlebar] ' + DSH_FRAME + ' {',
+      '  box-sizing: border-box !important;',
+      '  padding-top: var(--dsh-windows-titlebar-height, 40px) !important;',
+      '}',
+      // Floating Islands vs Flush vs Full Transparent layout for DSH Desktop & Web
       (cfg.layoutMode === 'islands'
-        ? DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ' {\n' +
+        ? DSH_GW + '[data-prism-layout="islands"]:not([data-windows-titlebar]) ' + DSH_FRAME + ' {\n' +
           '  padding: var(--prism-workspace-pad, 8px) !important;\n' +
+          '  column-gap: var(--prism-island-gap, 8px) !important;\n' +
+          '}\n' +
+          DSH_GW + '[data-prism-layout="islands"][data-windows-titlebar] ' + DSH_FRAME + ' {\n' +
+          '  padding-top: calc(var(--dsh-windows-titlebar-height, 40px) + max(0px, calc(var(--prism-workspace-pad, 8px) - 4px))) !important;\n' +
+          '  padding-right: var(--prism-workspace-pad, 8px) !important;\n' +
+          '  padding-bottom: var(--prism-workspace-pad, 8px) !important;\n' +
+          '  padding-left: var(--prism-workspace-pad, 8px) !important;\n' +
           '  column-gap: var(--prism-island-gap, 8px) !important;\n' +
           '}\n' +
           DSH_GW + '[data-prism-layout="islands"] ' + DSH_FRAME + ':not([data-sidebar-drawer]) > :first-child {\n' +
@@ -5048,8 +5059,15 @@
           '  box-shadow: var(--prism-shadow-right-pane, var(--prism-shadow-island)) !important;\n' +
           '}'
         : cfg.layoutMode === 'transparent'
-          ? DSH_GW + '[data-prism-layout="transparent"] ' + DSH_FRAME + ' {\n' +
+          ? DSH_GW + '[data-prism-layout="transparent"]:not([data-windows-titlebar]) ' + DSH_FRAME + ' {\n' +
             '  padding: 0 !important;\n' +
+            '  column-gap: 0 !important;\n' +
+            '}\n' +
+            DSH_GW + '[data-prism-layout="transparent"][data-windows-titlebar] ' + DSH_FRAME + ' {\n' +
+            '  padding-top: var(--dsh-windows-titlebar-height, 40px) !important;\n' +
+            '  padding-right: 0 !important;\n' +
+            '  padding-bottom: 0 !important;\n' +
+            '  padding-left: 0 !important;\n' +
             '  column-gap: 0 !important;\n' +
             '}\n' +
             DSH_GW + '[data-prism-layout="transparent"] ' + DSH_FRAME + ' > :first-child,\n' +
@@ -5067,7 +5085,13 @@
             '  border-color: rgba(var(--prism-pt-rgb), 0.13) !important;\n' +
             '  box-shadow: none !important;\n' +
             '}'
-          : ''),
+          : DSH_GW + '[data-prism-layout="flush"][data-windows-titlebar] ' + DSH_FRAME + ' {\n' +
+            '  padding-top: var(--dsh-windows-titlebar-height, 40px) !important;\n' +
+            '  padding-right: 0 !important;\n' +
+            '  padding-bottom: 0 !important;\n' +
+            '  padding-left: 0 !important;\n' +
+            '  column-gap: 0 !important;\n' +
+            '}'),
     ];
     out.push(dshRules.filter(Boolean).join('\n'));
 
@@ -9175,8 +9199,14 @@
     }
   }
 
+  function isDshHostRuntime() {
+    if (W && W.__DSH_WALLPAPER_PRISM__) return true;
+    var r = doc && doc.documentElement;
+    return Boolean(r && r.getAttribute && r.getAttribute('data-prism-host') === 'dsh');
+  }
+
   function syncTopbarGlassPills() {
-    if (destroyed || !state.skinEnabled || !doc.body) {
+    if (destroyed || !state.skinEnabled || !doc.body || isDshHostRuntime()) {
       removeTopbarGlassPills();
       return;
     }
@@ -9677,7 +9707,7 @@
 
   function syncWcoGlassPill() {
     var root = doc.documentElement;
-    if (!root || !doc.body || destroyed || !state.skinEnabled || state.cfg.transparentWindowControls === false) {
+    if (!root || !doc.body || destroyed || !state.skinEnabled || state.cfg.transparentWindowControls === false || isDshHostRuntime()) {
       removeWcoGlassPill();
       return;
     }
@@ -9782,6 +9812,11 @@
   }
 
   function syncWindowControlsOverlay(forceRestore, forceSend) {
+    if (isDshHostRuntime()) {
+      var dshRoot = doc.documentElement;
+      if (dshRoot) dshRoot.removeAttribute(WCO_ATTR);
+      return false;
+    }
     var wco = getPrismWcoColors(forceRestore);
     var root = doc.documentElement;
     if (root) {
